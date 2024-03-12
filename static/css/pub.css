@@ -1,0 +1,33 @@
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+ul,
+ol,
+li,
+a,
+p,
+img,
+button,
+input {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    text-decoration: none;
+    color: black;
+    list-style: none;
+}
+body {
+    min-height: calc(100vh - 20px);
+    margin: 0;
+    border: 0;
+    padding: 10px;
+    background: linear-gradient(
+        to bottom right,
+        rgb(195, 236, 230),
+        rgb(197, 209, 252)
+    );
+}

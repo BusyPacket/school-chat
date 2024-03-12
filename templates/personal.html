@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>个人中心</title>
+        <link
+            href="{{ url_for('static', filename='css/pub.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+        <link
+            href="{{ url_for('static', filename='css/personal.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div class="box nav">
+            <div class="title">
+                <div class="icon_person"></div>
+                <h1>个人中心</h1>
+            </div>
+
+            <a href="{{ url_for('index') }}">
+                <div class="icon_exit"></div>
+            </a>
+        </div>
+        <div class="main">
+            <div class="box left">
+                <h3 class="login_user">
+                    当前用户：<span class="login_user_span"></span>
+                </h3>
+                <ul>
+                    <li><a href="#change_username">修改昵称</a></li>
+                    <li><a href="#change_password">修改密码</a></li>
+                    <li><a href="#submit_work_order">问题反馈</a></li>
+                </ul>
+            </div>
+            <div class="box right">
+                <h3 class="login_user">
+                    当前用户：<span class="login_user_span"></span>
+                </h3>
+                <h3 class="group">隶属于：<span class="group_span"></span></h3>
+                <h1 class="title" id="change_username">
+                    修改昵称<span class="tips" id="change_username_msg"></span>
+                </h1>
+                <form
+                    method="post"
+                    id="form_change_username"
+                    class="change_username"
+                >
+                    <input
+                        type="hidden"
+                        name="form_type"
+                        value="change_username"
+                    />
+
+                    <div class="input-group item">
+                        <input
+                            class="input"
+                            type="text"
+                            id="new_username"
+                            name="new_username"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">新用户名</label>
+                    </div>
+                    <button
+                        type="submit"
+                        value="change_username"
+                        class="icon_save"
+                    ></button>
+                </form>
+                <h1 class="title" id="change_password">
+                    修改密码<span class="tips" id="change_password_msg"> </span>
+                </h1>
+                <form
+                    method="post"
+                    id="form_change_password"
+                    class="change_password"
+                >
+                    <input
+                        type="hidden"
+                        name="form_type"
+                        value="change_password"
+                    />
+                    <ul>
+                        <li>
+                            <div class="input-group item">
+                                <input
+                                    class="input"
+                                    type="password"
+                                    id="old_passowrd"
+                                    name="old_passowrd"
+                                    placeholder=""
+                                    required
+                                />
+                                <label class="placeholder">旧密码</label>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="input-group item">
+                                <input
+                                    class="input"
+                                    type="password"
+                                    id="new_passowrd"
+                                    name="new_passowrd"
+                                    placeholder=""
+                                    required
+                                />
+                                <label class="placeholder">新密码</label>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="input-group item">
+                                <input
+                                    class="input"
+                                    type="password"
+                                    id="new_passowrd_again"
+                                    name="new_passowrd_again"
+                                    placeholder=""
+                                    required
+                                />
+                                <label class="placeholder">确认密码</label>
+                            </div>
+                            <button
+                                type="submit"
+                                value="change_password"
+                                class="icon_save"
+                            ></button>
+                        </li>
+                    </ul>
+                </form>
+                <h1 class="title" id="submit_work_order">
+                    问题反馈<span class="tips" id="submit_work_order_msg">
+                    </span>
+                </h1>
+                <form
+                    method="post"
+                    id="form_submit_work_order"
+                    class="submit_work_order"
+                >
+                    <input
+                        type="hidden"
+                        name="form_type"
+                        value="submit_work_order"
+                    />
+
+                    <p>请描述遇到的问题：</p>
+                    <p>或者发送邮件至1920909109@qq.com</p>
+                    <div class="s_box">
+                        <textarea
+                            name="issue"
+                            placeholder="不超过100字"
+                            required
+                        ></textarea>
+                        <button
+                            type="submit"
+                            value="submit_work_order"
+                            class="icon_save"
+                        ></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/axios_api.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/ajax.js') }}"></script>
+        <script>
+            // 页面初始化
+            window.onload = async function () {
+                await getUserInfo();
+                const username =
+                    document.getElementsByClassName("login_user_span");
+                for (let i = 0; i < username.length; i++) {
+                    username[i].innerText = userInfo.username;
+                }
+                const group = document.getElementsByClassName("group_span");
+                for (let i = 0; i < group.length; i++) {
+                    group[i].innerText = userInfo.group;
+                }
+            };
+            // svg
+            fetchAndSetIcon("icon_save.svg", "icon_save", "提交");
+            fetchAndSetIcon("icon_person.svg", "icon_person", "个人");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
+
+            // ajax处理
+            handleSubmit(
+                "form_change_username",
+                "/personal_center",
+                "change_username_msg",
+                "change_username_msg"
+            );
+            handleSubmit(
+                "form_change_password",
+                "/personal_center",
+                "change_password_msg",
+                "change_password_msg"
+            );
+            handleSubmit(
+                "form_submit_work_order",
+                "/personal_center",
+                "submit_work_order_msg",
+                "submit_work_order_msg"
+            );
+        </script>
+    </body>
+</html>

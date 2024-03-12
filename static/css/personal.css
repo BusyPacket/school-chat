@@ -1,0 +1,198 @@
+.box {
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
+        2px 2px 10px rgba(0, 0, 0, 0.3);
+}
+.nav {
+    max-width: 1480px;
+    min-width: 350px;
+    margin: 0 auto;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+.nav .title {
+    display: flex;
+    margin-left: 20px;
+}
+.nav .title .icon_person {
+    height: inherit;
+    width: 60px;
+    fill: #000;
+    flex: 1;
+    position: relative;
+    bottom: -2px;
+}
+.nav .title h1 {
+    flex: 4;
+    position: relative;
+    bottom: 2px;
+}
+.nav .icon_exit {
+    height: inherit;
+    width: 40px;
+    fill: #000;
+    position: relative;
+    top: 2px;
+}
+@media screen and (max-width: 900px) {
+    .main .left {
+        display: none;
+    }
+}
+.main {
+    display: flex;
+    height: calc(100vh - 94px);
+    max-width: 1500px;
+    min-width: 370px;
+    margin: 0 auto;
+    justify-content: center;
+}
+
+.left {
+    max-width: 200px;
+    flex: 1;
+    margin-right: 10px;
+}
+
+.left h3 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.left ul li a {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    position: relative;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    height: 50px;
+}
+.left ul li a:hover {
+    background-color: #eee;
+    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
+        2px 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+.right {
+    padding-left: 30px;
+    flex: 4;
+    overflow-y: auto;
+    position: relative;
+}
+/*滚动条样式*/
+.right::-webkit-scrollbar {
+    width: 4px;
+}
+.right::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.2);
+}
+.right::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.1);
+}
+.right::-webkit-scrollbar-corner {
+    border-radius: 5px;
+}
+button {
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+}
+.icon_save svg {
+    width: 40px;
+    padding: 2px;
+    border: 1px solid grey;
+    cursor: pointer;
+    border-radius: 10px;
+    fill: grey;
+}
+.right .login_user {
+    display: none;
+}
+@media screen and (max-width: 900px) {
+    .right .login_user {
+        display: block;
+    }
+}
+
+form {
+    margin-bottom: 50px;
+}
+.change_username {
+    display: flex;
+    gap: 10px;
+}
+
+.change_password li {
+    margin: 10px 0;
+    display: flex;
+    gap: 10px;
+}
+.right .title {
+    font-size: 30px;
+    font-weight: bold;
+    color: #000;
+    padding-bottom: 20px;
+    grid-column: span 2;
+}
+.input-group {
+    position: relative;
+    margin-bottom: 5px;
+}
+.tips {
+    padding-left: 10px;
+    color: #da7a49;
+    font-weight: bold;
+    font-size: 17px;
+}
+.input {
+    width: 275px;
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    border: 1px solid grey;
+    outline: none;
+    color: #444;
+    position: relative;
+    font-size: 20px;
+}
+.placeholder {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 20px;
+    padding: 0 5px;
+    color: grey;
+    transition: 0.3s;
+    pointer-events: none;
+}
+.input:focus + .placeholder,
+.input:not(:placeholder-shown) + .placeholder {
+    top: -15px;
+    background-color: rgb(226, 240, 248);
+}
+.submit_work_order p {
+    padding-bottom: 10px;
+}
+.submit_work_order .s_box {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+}
+.submit_work_order textarea {
+    width: 250px;
+    height: 300px;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0);
+    border-radius: 10px;
+    border: 1px solid grey;
+    outline: none;
+    color: #444;
+    font-size: 15px;
+}

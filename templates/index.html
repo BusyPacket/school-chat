@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>首页</title>
+        <link
+            href="{{ url_for('static', filename='css/pub.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+        <link
+            href="{{ url_for('static', filename='css/index.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div class="nav">
+            <div class="item side">你好</div>
+            <div class="item date"><span id="date"></span></div>
+            <div class="item side">
+                <a
+                    href="{{ url_for('personal_center') }}"
+                    class="icon_person"
+                ></a>
+                <a href="{{ url_for('logout') }}" class="icon_exit"></a>
+            </div>
+        </div>
+        <div class="main">
+            <img src="../static/img/hello.png" />
+            <div class="container">
+                <div class="card">
+                    <a href="{{ url_for('channel') }}" class="title">聊天</a>
+                    <p class="tips">来说悄悄话</p>
+                    <div class="icon_chat"></div>
+                </div>
+                <div class="card">
+                    <a href="#" class="title">笔记</a>
+                    <p class="tips">好记性不如写赛博笔记</p>
+                    <div class="icon_note"></div>
+                </div>
+                <div class="card">
+                    <a href="#" class="title">网盘</a>
+                    <p class="tips">再忙也别忘了保存</p>
+                    <div class="icon_cloud"></div>
+                </div>
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/axios_api.js') }}"></script>
+        <script>
+            //获取当前日期函数
+            function getNowFormatDate() {
+                let date = new Date(),
+                    obj = {
+                        year: date.getFullYear(), //获取完整的年份(4位)
+                        month: date.getMonth() + 1, //获取当前月份(0-11,0代表1月)
+                        strDate: date.getDate(), // 获取当前日(1-31)
+                        week: "星期" + "日一二三四五六".charAt(date.getDay()), //获取当前星期几(0 ~ 6,0代表星期天)
+                        hour: date.getHours(), //获取当前小时(0 ~ 23)
+                        minute: date.getMinutes(), //获取当前分钟(0 ~ 59)
+                        second: date.getSeconds(), //获取当前秒数(0 ~ 59)
+                    };
+                Object.keys(obj).forEach((key) => {
+                    if (obj[key] < 10) obj[key] = `0${obj[key]}`;
+                    // console.log(obj[key])
+                });
+                var time = `${obj.year}年${obj.month}月${obj.strDate}日 ${obj.week} ${obj.hour}:${obj.minute}:${obj.second}`;
+                document.getElementById("date").innerText = time;
+            }
+            getNowFormatDate(); // 没有这句话页面过一秒才会显示时间
+            self.setInterval("getNowFormatDate()", 1000);
+
+            // svg
+            fetchAndSetIcon("icon_person.svg", "icon_person", "个人");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
+            fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
+            fetchAndSetIcon("icon_note.svg", "icon_note", "");
+            fetchAndSetIcon("icon_cloud.svg", "icon_cloud", "");
+        </script>
+    </body>
+</html>

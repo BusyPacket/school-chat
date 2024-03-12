@@ -1,0 +1,160 @@
+/* 响应式 */
+@media screen and (max-width: 1100px) {
+    .main img {
+        display: none;
+    }
+    .main .container {
+        position: relative;
+        bottom: 0;
+    }
+}
+@media screen and (max-width: 725px) {
+    body .nav {
+        padding: 30px;
+        justify-content: center;
+        gap: 50px;
+    }
+    .nav .date {
+        display: none;
+    }
+}
+@media screen and (max-height: 500px) {
+    body .nav {
+        display: none;
+    }
+}
+/* 菜单 */
+.nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 30px 100px;
+    height: 70px;
+    gap: 20px;
+}
+.nav .item {
+    height: 70px;
+    padding: 5px 10px;
+    border-radius: 25px;
+    background-color: white;
+    color: #515151;
+    font-size: 50px;
+    line-height: 70px;
+    z-index: 100;
+    box-shadow: 3px 3px 7px #ccc;
+    text-align: center;
+}
+.nav .date {
+    overflow: hidden;
+    text-align: center;
+}
+.nav .side {
+    min-width: 115px;
+}
+.nav .side a {
+    font-size: 20px;
+}
+.nav .side svg {
+    position: relative;
+    top: 5px;
+    width: 50px;
+    height: 50px;
+    fill: #515151;
+}
+
+/* 主体 */
+.main {
+    width: inherit;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 200px;
+    position: relative;
+}
+.main img {
+    position: absolute;
+    width: 1100px;
+    bottom: -22vh;
+}
+.container {
+    position: absolute;
+    bottom: -50vh;
+    width: inherit;
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    flex-wrap: wrap;
+}
+.container .card {
+    position: relative;
+    width: 320px;
+    height: 400px;
+    background-color: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 3px 3px 7px #ccc;
+    transition: all 0.6s ease;
+    opacity: 0.9;
+}
+.container .card:hover {
+    transform: scale(1.1, 1.1);
+    transition: all 0.6s ease;
+}
+
+.title {
+    display: block;
+    width: 320px;
+    height: 400px;
+    padding-top: 90px;
+    position: relative;
+    z-index: 20;
+    font-size: 120px;
+    font-weight: bolder;
+    text-align: center;
+    text-shadow: 3px 3px 10px #ccc;
+    cursor: default;
+    color: rgb(30, 30, 30);
+}
+.tips {
+    position: absolute;
+    right: 30px;
+    top: 250px;
+    color: rgb(30, 30, 30);
+    z-index: 20;
+    font-size: 20px;
+    transition: all 0.6s ease;
+    opacity: 0;
+}
+.container .card:hover .tips {
+    transform: scale(1.1, 1.1);
+    transition: all 1s ease;
+    opacity: 1;
+}
+.container .card svg {
+    position: absolute;
+    z-index: 10;
+    width: 350px;
+    height: 350px;
+    transition: all 0.6s ease;
+    fill: #e6e6e6;
+}
+.card:nth-child(1) svg {
+    bottom: -75px;
+    left: -70px;
+}
+.container .card:nth-child(1):hover svg {
+    left: -50px;
+}
+.card:nth-child(2) svg {
+    bottom: -70px;
+    right: -30px;
+}
+.container .card:nth-child(2):hover svg {
+    bottom: -50px;
+}
+.card:nth-child(3) svg {
+    bottom: -75px;
+    right: -70px;
+}
+.container .card:nth-child(3):hover svg {
+    right: -50px;
+    color: #a3a1a2;
+}

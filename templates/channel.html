@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }}</title>
+        <link
+            href="{{ url_for('static', filename='css/pub.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+        <link
+            href="{{ url_for('static', filename='css/channel.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div class="box nav">
+            <div class="title">
+                <div class="icon_chat"></div>
+                <h1><span id="channel"></span>频道</h1>
+            </div>
+            <div class="area">
+                <a href="{{ url_for('index') }}">
+                    <div class="icon_exit"></div>
+                </a>
+                <button id="menu_display_button" type="button">
+                    <div class="icon_menu"></div>
+                </button>
+            </div>
+        </div>
+        <div class="main">
+            <div class="box left" id="left_menu">
+                <p>连接状态：<span id="websocket_status"></span></p>
+                <h3 class="left_title">在线列表</h3>
+                <ul id="chat_online_list"></ul>
+                <h3 class="left_title">频道列表</h3>
+                <ul class="channel_list" id="channel_list"></ul>
+            </div>
+            <div class="box right">
+                <div class="msg_window" id="msg_window"></div>
+                <div class="send_box box">
+                    <textarea class="input_area" id="msg_in"></textarea>
+                    <div class="button_area">
+                        <button
+                            id="send_text_mode_button"
+                            type="button"
+                            class="icon_code"
+                        ></button>
+                        <input
+                            type="file"
+                            id="fileInput"
+                            style="display: none"
+                        />
+                        <button
+                            id="uploadFileButton"
+                            class="icon_file"
+                        ></button>
+                        <input
+                            type="file"
+                            id="imageInput"
+                            style="display: none"
+                        />
+                        <button id="uploadImgButton" class="icon_img"></button>
+                        <button
+                            class="send_button"
+                            id="send_button"
+                            type="button"
+                            onclick="send()"
+                        >
+                            发送
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/socket_api.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/axios_api.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/channel.js') }}"></script>
+        <script>
+            // svg 加载
+            fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
+            fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
+            fetchAndSetIcon("icon_code.svg", "icon_code", "代码块");
+            fetchAndSetIcon("icon_img.svg", "icon_img", "图片");
+            fetchAndSetIcon("icon_file.svg", "icon_file", "文件");
+            fetchAndSetIcon("icon_download.svg", "icon_download", "下载");
+
+            // enter 绑定
+            const input = document.getElementById("msg_in");
+            input.addEventListener("keyup", function (event) {
+                event.preventDefault();
+                if (event.keyCode === 13) {
+                    document.getElementById("send_button").click();
+                }
+            });
+
+            // 通用函数，用于绑定一个按钮点击事件到一个隐藏的input元素
+            function bindButtonToInputById(buttonId, inputId) {
+                const button = document.getElementById(buttonId);
+                const input = document.getElementById(inputId);
+                button.addEventListener("click", function () {
+                    input.click();
+                });
+            }
+            // 绑定按钮点击事件到对应的input元素
+            bindButtonToInputById("uploadImgButton", "imageInput");
+            bindButtonToInputById("uploadFileButton", "fileInput");
+        </script>
+        <script>
+            // 代码块状态切换
+            var send_text_mode = false;
+            const mode_button = document.getElementById(
+                "send_text_mode_button"
+            );
+            mode_button.addEventListener("click", function () {
+                send_text_mode = !send_text_mode;
+                if (send_text_mode) {
+                    mode_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+                } else {
+                    mode_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+                }
+            });
+
+            // 移动端菜单栏状态切换
+            var menu_display = false;
+            const left_menu = document.getElementById("left_menu");
+            const menu_button = document.getElementById("menu_display_button");
+            menu_button.addEventListener("click", function () {
+                menu_display = !menu_display;
+                if (menu_display) {
+                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+                    left_menu.style.display = "block";
+                } else {
+                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+                    left_menu.style.display = "none";
+                }
+            });
+            // 设置媒体查询条件
+            const mediaQuery = window.matchMedia("(min-width: 900px)");
+
+            function handleMediaQueryChange(e) {
+                // 获取所有类名为'left'的div元素
+                const divs = document.querySelectorAll(".left");
+
+                // 根据媒体查询结果设置display属性
+                if (e.matches) {
+                    // 如果屏幕宽度大于768px，设置display为block
+                    divs.forEach((div) => {
+                        div.style.display = "block";
+                    });
+                } else {
+                    // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
+                    divs.forEach((div) => {
+                        div.style.display = "none"; // 或者保持原有样式
+                        menu_display = false;
+                        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+                    });
+                }
+            }
+
+            // 监听媒体查询状态变化
+            mediaQuery.addEventListener("change", handleMediaQueryChange);
+
+            // 初始检查
+            handleMediaQueryChange(mediaQuery);
+        </script>
+        <script>
+            // 初始化
+            window.onload = function () {
+                var channels_list = document.getElementById("channel_list");
+                // 房间获取
+                fetch("/api/get_channels")
+                    .then((response) => response.json())
+                    .then((data) => {
+                        let channels = data.channels;
+                        channels.forEach((channel) => {
+                            let list_node = document.createElement("li");
+                            list_node.innerText = channel.channel_name + "频道";
+                            list_node.onclick = () => {
+                                document.getElementById("channel").innerText =
+                                    channel.channel_name;
+                                join_channel(channel.channel);
+                            };
+                            channels_list.appendChild(list_node);
+                        });
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+                join_channel("public");
+            };
+
+            let msg_in = document.getElementById("msg_in");
+            let my_socket = null;
+
+            document.getElementById("channel").innerText = "公共";
+
+            function join_channel(channel) {
+                if (my_socket != null) {
+                    if (my_socket.socket.connected) {
+                        my_socket.socket.disconnect();
+                    }
+                    my_socket = null;
+                }
+                msg_window.innerHTML = "";
+                my_socket = new Socketio(channel);
+            }
+
+            // 文字发送处理
+            window.send = function () {
+                if (my_socket.socket.connected === false) {
+                    return;
+                } else if (msg_in.value) {
+                    // 消息不为空才会发送到后端
+                    let send_type;
+                    if (send_text_mode) {
+                        send_type = "code";
+                    } else {
+                        send_type = "text";
+                    }
+                    const data = {
+                        send_type: send_type,
+                        message: msg_in.value,
+                    };
+                    my_socket.send(JSON.stringify(data));
+                    msg_in.value = ""; // 发送完就清空聊天窗口
+                }
+            };
+
+            // 图片发送处理
+            document
+                .getElementById("imageInput")
+                .addEventListener("change", function () {
+                    const file = this.files[0]; // 获取选择的文件对象
+
+                    if (file) {
+                        // 创建一个 FormData 对象来构建表单数据
+                        const formData = new FormData();
+                        formData.append("static_img", file); // 直接添加文件对象
+                        // 使用 axios 发送 FormData
+                        axios({
+                            method: "post",
+                            url: "/upload_static", // 替换为你的上传 URL
+                            data: formData,
+                            headers: {
+                                "Content-Type": "multipart/form-data",
+                            },
+                        })
+                            .then(function (fileName) {
+                                const data = {
+                                    send_type: "img",
+                                    message: fileName.data,
+                                };
+                                my_socket.send(JSON.stringify(data));
+                            })
+                            .catch(function (error) {
+                                console.error("图片上传失败：", error);
+                            });
+                    }
+                    // 清空input元素的值
+                    this.value = "";
+                });
+            // 文件发送处理
+            document
+                .getElementById("fileInput")
+                .addEventListener("change", function () {
+                    const file = this.files[0]; // 获取选择的文件对象
+                    if (file) {
+                        // 创建一个 FormData 对象来构建表单数据
+                        const formData = new FormData();
+                        formData.append("static_file", file); // 直接添加文件对象
+                        // 使用 axios 发送 FormData
+                        axios({
+                            method: "post",
+                            url: "/upload_static", // 替换为你的上传 URL
+                            data: formData,
+                            headers: {
+                                "Content-Type": "multipart/form-data",
+                            },
+                        })
+                            .then(function (fileName) {
+                                const data = {
+                                    send_type: "file",
+                                    message: fileName.data,
+                                    o_file_name: file.name,
+                                };
+                                my_socket.send(JSON.stringify(data));
+                            })
+                            .catch(function (error) {
+                                console.error("文件上传失败：", error);
+                            });
+                    }
+                    // 清空input元素的值
+                    this.value = "";
+                });
+        </script>
+    </body>
+</html>

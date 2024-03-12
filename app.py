@@ -1,0 +1,190 @@
+from model.utils import *
+from model.db_mgr import DBManager
+from model.pg_login import check_login, register
+from model.pg_personal import change_username, change_password, submit_work_order
+from model.channels import channels
+from model.my_socket_io import MySocketio
+from flask_socketio import SocketIO
+from werkzeug.utils import secure_filename
+from pathlib import Path
+
+app = Flask(__name__)
+app.secret_key = 'your_secret_key_here'
+
+socketio = SocketIO(app)
+
+# 初始化登录管理器
+login_manager = LoginManager(app)  
+login_manager.init_app(app)
+
+# 初始化频道列表
+for channel in channels:
+    socketio.on_namespace(MySocketio('/chat/' + channel['channel'], channel['channel_name'], channel['access_group']))
+
+
+# 未授权的用户重定向到登录页面
+@login_manager.unauthorized_handler
+def unauthorized():
+    return redirect(url_for('login'))  # 重定向
+
+
+# 管理登录状态的，这个函数是在每次请求时被调用的，它需要从用户 ID 重新创建一个 User 对象
+# 这是因为 User 对象并不会在请求之间保持，所以我们需要在每次请求开始时重新创建它
+@login_manager.user_loader
+def load_user(user_id):
+    db = DBManager()
+    userinfo = db.query_user_data('userinfo', 'id', user_id)
+    return User(**userinfo) if userinfo else None
+    db.close_connection()
+
+
+# 获取当前登录用户的信息
+@app.route('/get_userinfo')
+def get_userinfo():
+    if current_user.is_authenticated:
+        username = current_user.username
+        db = DBManager()
+        userinfo = db.query_user_data('userinfo', 'username', username)
+        db.close_connection()
+        return jsonify(userinfo)
+    else:
+        return jsonify(error='Not logged in'), 401
+
+
+# 访问根目录重定向到登录
+@app.route('/')
+def default():
+    return redirect(url_for('login'))  # 重定向
+
+
+# 首页模块
+@app.route('/index')
+@login_required
+def index():
+    return render_template('index.html')
+
+
+# 登录注册模块
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        form_type = request.form['form_type']
+        if form_type == "form_login":
+            username = request.form['login_username']
+            password = request.form['login_password']
+
+            result = check_login(username, password)
+            return jsonify({'login_msg': result})
+
+        elif form_type == "form_register":
+            username = request.form['register_username']
+            password = request.form['register_password']
+            password_again = request.form['register_password_again']
+
+            result = register(username, password, password_again)
+            return jsonify({'register_msg': result})
+
+        else:
+            print("客户端发送了未知表单类型")
+    else:
+        return render_template('login.html')
+
+
+# 个人中心模块
+@app.route('/personal_center', methods=['GET', 'POST'])
+@login_required
+def personal_center():
+    if request.method == 'POST':
+        form_type = request.form['form_type']
+        username = current_user.username
+        if form_type == "change_username":
+            new_username = request.form['new_username']
+
+            result = change_username(username, new_username)
+            return jsonify({'change_username_msg': result})
+
+        elif form_type == "change_password":
+            old_passowrd = request.form['old_passowrd']
+            new_passowrd = request.form['new_passowrd']
+            new_passowrd_again = request.form['new_passowrd_again']
+
+            result = change_password(username, old_passowrd, new_passowrd, new_passowrd_again)
+            return jsonify({'change_password_msg': result})
+
+        elif form_type == "submit_work_order":
+            issue = request.form['issue']
+
+            result = submit_work_order(username, issue)
+            return jsonify({'submit_work_order_msg': result})
+
+        else:
+            print("客户端发送了未知表单类型")
+    else:
+        return render_template('personal.html')
+
+
+# 聊天部分
+@app.route('/api/get_channels', methods=['GET'])
+@login_required
+def get_rooms():
+    json_dict = {
+        'channels': channels
+    }
+    return jsonify(json_dict)
+
+
+@app.route('/channel')
+@login_required
+def channel():
+    title = "聊天室"
+    return render_template('channel.html', title=title)
+
+
+@app.route('/upload_static', methods=['POST'])
+def upload_img():
+    # 分类上传的静态资源
+    if 'static_img' in request.files:
+        file = request.files['static_img']
+        file_type = 'img'
+    elif 'static_file' in request.files:
+        file = request.files['static_file']
+        file_type = 'file'
+    else:
+        return 'No file part', 400
+    
+    if file:
+        # 获取并处理文件名
+        o_filename = secure_filename(file.filename)
+        fileExtension = Path(o_filename)
+        timestamp = get_timestamp()
+        filename = make_file_name(fileExtension, timestamp)
+
+        # 目录处理
+        current_dir = os.path.dirname(os.path.abspath(__file__))  # 获取当前 Python 程序文件的目录
+        # parent_dir = os.path.dirname(current_dir)  # 获取当前目录的上一级目录
+        if file_type == 'img':
+            upload_folder = os.path.join(current_dir, 'static', 'chat_tmp', 'img')  # 设置相对路径
+        elif file_type == 'file':
+            upload_folder = os.path.join(current_dir, 'static', 'chat_tmp', 'file')
+        else:
+            return 'unknown type', 400
+        
+        os.makedirs(upload_folder, exist_ok=True)  # 确保上传路径存在，如果不存在则创建
+        # 保存文件
+        file.save(os.path.join(upload_folder, filename))
+        return filename, 200
+
+    return 'Something went wrong', 400
+
+
+# 退出登录模块
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
+
+
+# school_chat 启动！
+if __name__ == "__main__":
+    socketio.run(app, host='0.0.0.0', port=8080, debug=True, allow_unsafe_werkzeug=True)

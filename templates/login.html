@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link
+            href="{{ url_for('static', filename='css/pub.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+        <link
+            href="{{ url_for('static', filename='css/login.css') }}"
+            type="text/css"
+            rel="stylesheet"
+        />
+        <title>登录</title>
+    </head>
+    <body>
+        <div class="container">
+            <div class="bg">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="glass">
+                <form id="form_login" method="post" style="left: 0px">
+                    <input type="hidden" name="form_type" value="form_login" />
+                    <div class="title">
+                        登录<span class="tips" id="login_msg"></span>
+                    </div>
+                    <div class="input-group item">
+                        <input
+                            class="input"
+                            type="text"
+                            id="login_username"
+                            name="login_username"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">用户名</label>
+                    </div>
+                    <div class="input-group item">
+                        <input
+                            class="input"
+                            type="password"
+                            id="login_password"
+                            name="login_password"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">密码</label>
+                    </div>
+                    <button class="item" type="submit" value="login">
+                        登录
+                    </button>
+
+                    <button id="toRegister" type="button" class="item">
+                        注册
+                    </button>
+                </form>
+                <form id="form_register" method="post" style="left: 330px">
+                    <input
+                        type="hidden"
+                        name="form_type"
+                        value="form_register"
+                    />
+                    <div class="title">
+                        注册<span class="tips" id="register_msg"></span>
+                    </div>
+                    <div class="item input-group">
+                        <input
+                            class="input"
+                            type="text"
+                            id="register_username"
+                            name="register_username"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">用户名</label>
+                    </div>
+                    <div class="item input-group">
+                        <input
+                            class="input"
+                            type="password"
+                            id="register_password"
+                            name="register_password"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">密码</label>
+                    </div>
+                    <div class="item input-group">
+                        <input
+                            class="input"
+                            type="password"
+                            id="register_password_again"
+                            name="register_password_again"
+                            placeholder=""
+                            required
+                        />
+                        <label class="placeholder">确认密码</label>
+                    </div>
+                    <button id="toLogin" type="button" class="item">
+                        返回
+                    </button>
+                    <button class="item" type="submit" value="register">
+                        注册
+                    </button>
+                </form>
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/ajax.js') }}"></script>
+        <script>
+            // 表单动画
+            document
+                .getElementById("toRegister")
+                .addEventListener("click", function () {
+                    slideDivs(-330); // 向左滑动
+                });
+
+            document
+                .getElementById("toLogin")
+                .addEventListener("click", function () {
+                    slideDivs(330); // 向右滑动
+                });
+
+            function slideDivs(offset) {
+                var div1 = document.getElementById("form_login");
+                var div2 = document.getElementById("form_register");
+                div1.style.left = parseInt(div1.style.left) + offset + "px";
+                div2.style.left = parseInt(div2.style.left) + offset + "px";
+            }
+
+            // ajax
+            handleSubmit("form_login", "/login", "login_msg", "login_msg");
+            handleSubmit(
+                "form_register",
+                "/login",
+                "register_msg",
+                "register_msg"
+            );
+        </script>
+    </body>
+</html>
