@@ -7,13 +7,6 @@ from flask_login.utils import user_logged_in
 import uuid
 
 
-# 图片目录处理
-current_dir = os.path.dirname(os.path.abspath(__file__))  # 获取当前 Python 程序文件的目录
-parent_dir = os.path.dirname(current_dir)  # 获取当前目录的上一级目录
-upload_folder = os.path.join(parent_dir, 'static', 'img', 'chat_img')  # 设置上传文件夹的相对路径
-os.makedirs(upload_folder, exist_ok=True)  # 确保上传路径存在，如果不存在则创建
-
-
 class User(UserMixin):
     def __init__(self, id, username, password, state, group):
         self.id = id
