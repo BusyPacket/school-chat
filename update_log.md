@@ -68,3 +68,12 @@
     -   修复了跨域无法访问 SocketIO 的问题
 -   管理
     -   新增管理界面
+    -   在 userinfo 表添加“最后登录时间”字段
+    -   用 sha256 加密密码字段
+    -   userinfo 表数据结构：
+        -   id INTEGER
+        -   username TEXT
+        -   password TEXT
+        -   state INTEGER
+        -   latest_login_time INTEGER
+        -   groups TEXT

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }}</title>
+        <link href="../static/css/pub.css" type="text/css" rel="stylesheet" />
+        <link
+            href="../static/css/manager.css"
+            type="text/css"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div class="box nav">
+            <div class="title">
+                <div class="icon_chat"></div>
+                <h1><span id="channel"></span>管理</h1>
+            </div>
+            <div class="area">
+                <a href="{{ url_for('index') }}">
+                    <div class="icon_exit"></div>
+                </a>
+                <button id="menu_display_button" type="button">
+                    <div class="icon_menu"></div>
+                </button>
+            </div>
+        </div>
+        <div class="main">
+            <ul class="box left" id="left_menu">
+                <li><a href="#user-manager">用户管理</a></li>
+                <li><a href="#chat-manager">聊天管理</a></li>
+                <li><a href="#issue-manager">反馈查收</a></li>
+            </ul>
+            <div class="box right">
+                <div class="container">
+                    <h1 id="user-manager">用户管理</h1>
+                    <div class="container show-userinfo">
+                        <h2>查看用户信息</h2>
+                        <table>
+                            <tr>
+                                <td>id</td>
+                                <td>用户名</td>
+                                <td>状态</td>
+                                <td>管理员</td>
+                                <td>最后登录时间</td>
+                                <td>属组</td>
+                            </tr>
+                            <tr>
+                                <td>1111</td>
+                                <td>张三</td>
+                                <td>启用</td>
+                                <td>是</td>
+                                <td>今天</td>
+                                <td>everyone</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>李四</td>
+
+                                <td>禁用</td>
+                                <td>否</td>
+                                <td>昨天</td>
+                                <td>everyone,admin,competition</td>
+                            </tr>
+                        </table>
+                        <div class="pg-swap">
+                            <button><</button>
+                            第<span>1</span>页
+                            <button>></button>
+                        </div>
+                    </div>
+                    <div class="container query-user">
+                        <h2>查询用户</h2>
+                        <form>
+                            <input type="text" placeholder="用户名" required />
+                            <button type="submit">查询</button>
+                        </form>
+                    </div>
+                    <div class="container add-user">
+                        <h2>新建用户</h2>
+                        <form>
+                            <input
+                                class="input"
+                                type="text"
+                                placeholder="用户名"
+                                required
+                            />
+                            <input
+                                class="input"
+                                type="password"
+                                placeholder="密码"
+                                required
+                            />
+                            <input
+                                class="input"
+                                type="password"
+                                placeholder="确认密码"
+                                required
+                            />
+                            <div class="special">
+                                <div class="option">
+                                    <div>
+                                        状态
+                                        <input
+                                            type="radio"
+                                            name="state"
+                                            checked="true"
+                                        />
+                                        启用
+                                        <input type="radio" name="state" />
+                                        禁用
+                                    </div>
+                                    <div>
+                                        管理
+                                        <input type="radio" name="admin" />
+                                        启用
+                                        <input
+                                            type="radio"
+                                            name="admin"
+                                            checked="true"
+                                        />
+                                        禁用
+                                    </div>
+                                </div>
+                                <button type="submit">创建</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="container remove-user">
+                        <h2>删除用户</h2>
+                        <form>
+                            <input type="text" placeholder="用户id" required />
+                            <button type="submit">删除</button>
+                        </form>
+                    </div>
+                    <div class="container modify-user">
+                        <h2>编辑用户</h2>
+                        <form>
+                            <input type="text" placeholder="用户id" required />
+                            <ul class="modify-user-radio">
+                                <li>
+                                    <label for="optionLable00">
+                                        <input
+                                            id="optionLable00"
+                                            name="modify-user-radio"
+                                            type="radio"
+                                            checked="checked"
+                                            value="username"
+                                        />
+                                        <span class="option-label">用户名</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label for="optionLable01">
+                                        <input
+                                            id="optionLable01"
+                                            name="modify-user-radio"
+                                            type="radio"
+                                            value="password"
+                                        />
+                                        <span class="option-label">密码</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label for="optionLable02">
+                                        <input
+                                            id="optionLable02"
+                                            name="modify-user-radio"
+                                            type="radio"
+                                            value="state"
+                                        />
+                                        <span class="option-label">状态</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label for="optionLable03">
+                                        <input
+                                            id="optionLable03"
+                                            name="modify-user-radio"
+                                            type="radio"
+                                            value="admin"
+                                        />
+                                        <span class="option-label">管理</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label for="optionLable04">
+                                        <input
+                                            id="optionLable04"
+                                            name="modify-user-radio"
+                                            type="radio"
+                                            value="groups"
+                                        />
+                                        <span class="option-label">属组</span>
+                                    </label>
+                                </li>
+                            </ul>
+                            <input
+                                id="modifyUserValueInput"
+                                type="text"
+                                placeholder="新用户名"
+                                required
+                            />
+                            <button type="submit">修改</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="container">
+                    <h1 id="chat-manager">聊天管理</h1>
+                    修改频道列表&设置频道权限
+                </div>
+                <div class="container">
+                    <h1 id="issue-manager">反馈查收</h1>
+                    SQL查询
+                </div>
+            </div>
+        </div>
+        <script>
+            // 编辑用户模块根据radio值改变input样式
+            const modifyUserRadioElements =
+                document.getElementsByName("modify-user-radio");
+            let valueInput = document.getElementById("modifyUserValueInput");
+            modifyUserRadioElements.forEach((radio) => {
+                radio.addEventListener("change", () => {
+                    if (radio.value === "username") {
+                        valueInput.setAttribute("type", "text");
+                        valueInput.setAttribute("placeholder", "新用户名");
+                    } else if (radio.value === "password") {
+                        valueInput.setAttribute("type", "password");
+                        valueInput.setAttribute("placeholder", "新密码");
+                    } else if (radio.value === "state") {
+                        valueInput.setAttribute("type", "text");
+                        valueInput.setAttribute(
+                            "placeholder",
+                            "输入0（禁用）或1（启用）"
+                        );
+                    } else if (radio.value === "admin") {
+                        valueInput.setAttribute("type", "text");
+                        valueInput.setAttribute(
+                            "placeholder",
+                            "输入0（禁用）或1（启用）"
+                        );
+                    } else if (radio.value === "groups") {
+                        valueInput.setAttribute("type", "text");
+                        valueInput.setAttribute(
+                            "placeholder",
+                            "英文逗号隔开，不要有空格"
+                        );
+                    } else {
+                        console.log("在编辑用户中出现未知的radio类型");
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

@@ -30,7 +30,7 @@ def register(username, password, password_again):
     elif db.query_user_data('userinfo', 'username', username):
         msg = "用户名已存在"
     else:
-        db.insert_data('userinfo', (username, password, 1, 'everyone'))
+        db.insert_data('userinfo', (username, password, 1, '', 'everyone'))
         msg = "注册成功！请点击返回"
         print(f"用户{username}注册成功")
     

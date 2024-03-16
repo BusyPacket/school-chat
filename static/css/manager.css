@@ -1,0 +1,276 @@
+.main {
+    display: flex;
+    height: calc(100vh - 94px);
+    max-width: 1500px;
+    min-width: 370px;
+    margin: 0 auto;
+    justify-content: center;
+    position: relative;
+}
+.left {
+    max-width: 200px;
+    margin-right: 10px;
+    flex: 1;
+    position: relative;
+    display: block;
+    overflow-y: auto;
+}
+@media screen and (max-width: 900px) {
+    .main .left {
+        display: none;
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        top: 0;
+        width: 300px;
+        background: linear-gradient(
+            to bottom right,
+            rgb(195, 236, 230),
+            rgb(226, 238, 249)
+        );
+    }
+}
+.left li a {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    position: relative;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+.left li a:hover {
+    background-color: #eee;
+    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
+        2px 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+.right {
+    position: relative;
+    flex: 4;
+    max-width: 100%;
+    overflow-y: auto;
+}
+.right .container {
+    margin-bottom: 30px;
+}
+.right .container h2 {
+    margin-bottom: 10px;
+}
+
+/* input通用样式 */
+.right input {
+    padding: 8px;
+    background-color: transparent;
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    outline: none;
+    color: #444;
+    font-size: 18px;
+}
+
+/*右侧栏滚动条样式*/
+.right::-webkit-scrollbar {
+    width: 4px;
+}
+.right::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.2);
+}
+.right::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.1);
+}
+.right::-webkit-scrollbar-corner {
+    border-radius: 5px;
+}
+.show-userinfo table {
+    border-collapse: collapse;
+    overflow-x: scroll;
+    display: block;
+}
+.show-userinfo table tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+.show-userinfo table td {
+    border-bottom: 1px solid #999;
+    padding: 10px;
+    min-width: 116px;
+}
+.show-userinfo table::-webkit-scrollbar {
+    height: 7px;
+}
+.show-userinfo table::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    background-color: grey;
+}
+.show-userinfo table::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    background-color: transparent;
+}
+.show-userinfo table::-webkit-scrollbar-corner {
+    border-radius: 5px;
+}
+.pg-swap {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+.pg-swap button {
+    padding: 0 10px;
+    background-color: transparent;
+    border-radius: 10px;
+}
+.pg-swap button:hover {
+    background-color: #eee;
+    color: blue;
+    border-radius: 10px;
+    box-shadow: 3px 3px 3px #ccc;
+}
+
+/* 查询用户样式 */
+.query-user form {
+    display: flex;
+    width: 300px;
+    gap: 8px;
+}
+.query-user form input {
+    width: 175px;
+}
+.query-user form button {
+    flex: 1;
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    background-color: transparent;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    flex: 2;
+    font-size: 18px;
+    width: 125px;
+}
+.query-user form button:hover {
+    background-color: #0da2ff;
+    color: #fff;
+}
+
+/* 新建用户样式 */
+.add-user form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 300px;
+}
+.add-user form .special {
+    display: flex;
+    gap: 8px;
+}
+.add-user form .special .option {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.add-user form .special .option div {
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    font-size: 18px;
+    color: rgb(117, 117, 117);
+    padding: 8px;
+}
+.add-user form .special button {
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    background-color: transparent;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    flex: 2;
+    font-size: 18px;
+}
+.add-user form .special button:hover {
+    background-color: #0da2ff;
+    color: #fff;
+}
+
+/* 删除用户样式 */
+.remove-user form {
+    width: 300px;
+    display: flex;
+    gap: 8px;
+}
+.remove-user form input {
+    width: 175px;
+}
+.remove-user form button {
+    background-color: transparent;
+    border: 1px solid #0da2ff;
+    border-radius: 10px;
+    font-size: 18px;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    width: 125px;
+}
+.remove-user form button:hover {
+    background-color: red;
+    border: 1px solid red;
+    color: #fff;
+}
+
+/* 编辑用户样式 */
+.modify-user form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 300px;
+}
+
+.modify-user-radio {
+    display: flex;
+    justify-content: space-between;
+}
+.modify-user-radio label {
+    font-size: 18px;
+}
+.modify-user-radio li {
+    display: inline-block;
+    position: relative;
+    list-style: none;
+}
+.modify-user-radio input[type="radio"] {
+    display: none;
+}
+.modify-user-radio span {
+    padding: 3px 7px;
+    display: inline-block;
+    border: 1px solid #5d8ed8;
+    border-radius: 10px;
+    line-height: 28px;
+    text-align: center;
+    color: rgb(117, 117, 117);
+    cursor: pointer;
+}
+.modify-user-radio input:checked + span {
+    background: rgba(93, 142, 216, 0.16);
+    border-color: #5d8ed8;
+    color: #5d8ed8;
+}
+.modify-user form button {
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    background-color: transparent;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    flex: 2;
+    font-size: 18px;
+    line-height: 37px;
+}
+.modify-user form button:hover {
+    background-color: #0da2ff;
+    color: #fff;
+}
