@@ -37,6 +37,17 @@ def load_user(user_id):
     return User(**userinfo) if userinfo else None
     db.close_connection()
 
+# 权限检查装饰器
+def check_access(access_group):
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            # 假设 `current_user` 和 `groups` 是已经定义好的
+            if access_group in current_user.groups:
+                return func(*args, **kwargs)
+            else:
+                raise PermissionError("当前用户没有访问权限")
+        return wrapper
+    return decorator
 
 # 获取当前登录用户的信息
 @app.route('/get_userinfo')
@@ -141,6 +152,7 @@ def channel():
 
 
 @app.route('/upload_static', methods=['POST'])
+@login_required
 def upload_img():
     # 分类上传的静态资源
     if 'static_img' in request.files:
@@ -175,6 +187,18 @@ def upload_img():
         return filename, 200
 
     return 'Something went wrong', 400
+
+
+# 管理模块
+@app.route('/manager', methods=['GET', 'POST'])
+@login_required
+@check_access('admins')  
+def manager():
+    if request.method == 'POST':
+        pass
+    else:
+        title = "管理中心"
+        return render_template('manager.html', title=title)
 
 
 # 退出登录模块

@@ -14,17 +14,12 @@
     <body>
         <div class="box nav">
             <div class="title">
-                <div class="icon_chat"></div>
-                <h1><span id="channel"></span>管理</h1>
+                <div class="icon_set"></div>
+                <h1>管理</h1>
             </div>
-            <div class="area">
-                <a href="{{ url_for('index') }}">
-                    <div class="icon_exit"></div>
-                </a>
-                <button id="menu_display_button" type="button">
-                    <div class="icon_menu"></div>
-                </button>
-            </div>
+            <a href="{{ url_for('index') }}">
+                <div class="icon_exit"></div>
+            </a>
         </div>
         <div class="main">
             <ul class="box left" id="left_menu">
@@ -216,6 +211,12 @@
                 </div>
             </div>
         </div>
+        <script src="../static/js/utils.js"></script>
+        <script>
+            // svg 加载
+            fetchAndSetIcon("icon_set.svg", "icon_set", "");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
+        </script>
         <script>
             // 编辑用户模块根据radio值改变input样式
             const modifyUserRadioElements =

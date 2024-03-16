@@ -1,3 +1,13 @@
+.nav svg {
+    width: 40px;
+    fill: #000;
+    margin: 0 5px;
+    position: relative;
+    top: 3px;
+}
+.nav .title {
+    display: flex;
+}
 .main {
     display: flex;
     height: calc(100vh - 94px);
