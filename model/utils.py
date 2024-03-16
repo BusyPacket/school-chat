@@ -8,12 +8,13 @@ import uuid
 
 
 class User(UserMixin):
-    def __init__(self, id, username, password, state, group):
+    def __init__(self, id, username, password, state, latest_login_time, groups):
         self.id = id
         self.username = username
         self.password = password
         self.state = state
-        self.group = group
+        self.latest_login_time = latest_login_time
+        self.groups = groups
 
     def is_active(self):
         return self.state == 1

@@ -7,7 +7,6 @@ async function getUserInfo() {
         if (response.ok) {
             const data = await response.json();
             userInfo = data;
-            // return userInfo;
         } else {
             throw new Error("未登录");
         }

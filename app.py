@@ -11,8 +11,8 @@ from pathlib import Path
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'
 
-socketio = SocketIO(app)
-
+# socketio = SocketIO(app) 
+socketio = SocketIO(app, cors_allowed_origins='*') # 解决跨域问题
 # 初始化登录管理器
 login_manager = LoginManager(app)  
 login_manager.init_app(app)

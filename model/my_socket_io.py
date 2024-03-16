@@ -18,7 +18,7 @@ class MySocketio(Namespace):
         self.access_group = access_group
 
     def on_connect(self):
-        if self.access_group not in current_user.group:
+        if self.access_group not in current_user.groups:
             emit('join', 'no_permission')
         else:
             username = current_user.username
