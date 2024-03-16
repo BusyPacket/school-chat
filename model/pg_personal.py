@@ -1,6 +1,6 @@
 from .utils import *
 from .db_mgr import DBManager
-import time
+import hashlib
 
 def change_username(username, new_username):
     if new_username == '':
@@ -16,6 +16,10 @@ def change_username(username, new_username):
             return "修改成功，刷新页面获取新用户名"
 
 def change_password(username, old_passowrd, new_passowrd, new_passowrd_again):
+    old_passowrd = hashlib.sha256(old_passowrd.encode()).hexdigest()
+    new_passowrd = hashlib.sha256(new_passowrd.encode()).hexdigest()
+    new_passowrd_again = hashlib.sha256(new_passowrd_again.encode()).hexdigest()
+
     if old_passowrd == '' or new_passowrd =='' or new_passowrd_again == '':
         return "三个密码是必填项"
     elif new_passowrd != new_passowrd_again:
