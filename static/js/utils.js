@@ -41,7 +41,7 @@ function fetchAndSetIcon(iconFileName, className, fallbackText) {
         });
 }
 
-// 获取 "14:05" 类的时间
+// 时间戳转 "14:05" 类的短时间
 function timestampToTime(timestamp) {
     let date = new Date(timestamp * 1000); // 获取小时和分钟
     let hours = date.getHours(); // 获取小时（0-23）
@@ -53,4 +53,24 @@ function timestampToTime(timestamp) {
 
     // 构建格式化的时间字符串，例如 "14:05"
     return hours + ":" + minutes;
+}
+
+// 时间戳转 "2024-03-17 19:19:20" 类的长时间
+function timestampToDate(timestamp) {
+    if (timestamp) {
+        var date = new Date(timestamp * 1000); // 参数需要毫秒数，所以这里将秒数乘于 1000
+        Y = date.getFullYear() + "-";
+        M =
+            (date.getMonth() + 1 < 10
+                ? "0" + (date.getMonth() + 1)
+                : date.getMonth() + 1) + "-";
+        D = date.getDate() + " ";
+        h = date.getHours() + ":";
+        m = date.getMinutes() + ":";
+        s = date.getSeconds();
+        date = Y + M + D + h + m + s;
+        return date;
+    } else {
+        return "从未登录";
+    }
 }

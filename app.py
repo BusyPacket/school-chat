@@ -2,6 +2,7 @@ from model.utils import *
 from model.db_mgr import DBManager
 from model.pg_login import check_login, register
 from model.pg_personal import change_username, change_password, submit_work_order
+# from model.pg_manager import
 from model.channels import channels
 from model.my_socket_io import MySocketio
 from flask_socketio import SocketIO
@@ -57,6 +58,7 @@ def get_userinfo():
         db = DBManager()
         userinfo = db.query_user_data('userinfo', 'username', username)
         db.close_connection()
+        userinfo.pop('password')
         return jsonify(userinfo)
     else:
         return jsonify(error='Not logged in'), 401
@@ -195,7 +197,20 @@ def upload_img():
 @check_access('admins')  
 def manager():
     if request.method == 'POST':
-        pass
+        form_type = request.form['form_type']
+        username = current_user.username
+        if form_type == "queryUserTable":
+            start = int(request.form['start'])
+            db = DBManager()
+            userList = []
+            for i in range(start, start + 5):
+                userinfo = db.query_user_data('userinfo', 'id', i)
+                if userinfo:
+                    userinfo.pop('password')
+                userList.append(userinfo)
+            db.close_connection()   
+            response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
+            return response
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)

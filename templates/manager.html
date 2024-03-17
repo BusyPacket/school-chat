@@ -32,37 +32,11 @@
                     <h1 id="user-manager">用户管理</h1>
                     <div class="container show-userinfo">
                         <h2>查看用户信息</h2>
-                        <table>
-                            <tr>
-                                <td>id</td>
-                                <td>用户名</td>
-                                <td>状态</td>
-                                <td>管理员</td>
-                                <td>最后登录时间</td>
-                                <td>属组</td>
-                            </tr>
-                            <tr>
-                                <td>1111</td>
-                                <td>张三</td>
-                                <td>启用</td>
-                                <td>是</td>
-                                <td>今天</td>
-                                <td>everyone</td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>李四</td>
-
-                                <td>禁用</td>
-                                <td>否</td>
-                                <td>昨天</td>
-                                <td>everyone,admin,competition</td>
-                            </tr>
-                        </table>
+                        <table id="user-list"></table>
                         <div class="pg-swap">
-                            <button><</button>
-                            第<span>1</span>页
-                            <button>></button>
+                            <button id="queryUserTable-dn">&lt;</button>
+                            第<span id="user-list-page"></span>页
+                            <button id="queryUserTable-up">&gt;</button>
                         </div>
                     </div>
                     <div class="container query-user">
@@ -212,10 +186,107 @@
             </div>
         </div>
         <script src="../static/js/utils.js"></script>
+        <!-- <script src="../static/js/axios_api.js"></script> -->
+        <script src="../static/js/ajax.js"></script>
         <script>
             // svg 加载
             fetchAndSetIcon("icon_set.svg", "icon_set", "");
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
+
+            // ajax 请求
+            // handleSubmit(
+            //     "form_change_username",
+            //     "/manager",
+            //     "change_username_msg",
+            //     "change_username_msg"
+            // );
+
+            var queryUserTableStart = 1;
+            var queryUserTablePage = 0;
+            var queryUserTablePageMax = false;
+            const queryUp = document.getElementById("queryUserTable-up");
+            const queryDn = document.getElementById("queryUserTable-dn");
+            let userListPage = document.getElementById("user-list-page");
+            window.onload = function () {
+                queryUserTable();
+                queryUserTablePage++;
+                userListPage.innerText = queryUserTablePage;
+            };
+            function queryUserTable() {
+                const formData = new FormData();
+                formData.append("form_type", "queryUserTable");
+                formData.append("start", queryUserTableStart);
+                fetch("/manager", {
+                    method: "POST",
+                    body: formData,
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        let table = document.getElementById("user-list");
+                        table.innerHTML = "";
+                        let userList = data;
+                        let th = [
+                            "id",
+                            "用户名",
+                            "状态",
+                            "最后登录时间",
+                            "属组",
+                        ];
+                        let tr = document.createElement("tr");
+                        for (let i in th) {
+                            let td = document.createElement("td");
+                            td.innerText = th[i];
+                            tr.appendChild(td);
+                        }
+                        table.appendChild(tr);
+                        userList.forEach((user) => {
+                            if (user) {
+                                let tr = document.createElement("tr");
+                                for (let j in user) {
+                                    let td = document.createElement("td");
+                                    if (j === "state") {
+                                        if (user[j] === 1) {
+                                            user[j] = "启用";
+                                        } else {
+                                            user[j] = "禁用";
+                                        }
+                                    } else if (j === "latest_login_time") {
+                                        user[j] = timestampToDate(user[j]);
+                                    }
+                                    td.innerText = user[j];
+                                    tr.appendChild(td);
+                                }
+                                table.appendChild(tr);
+                            } else {
+                                let tr = document.createElement("tr");
+                                let td = document.createElement("td");
+                                td.innerText = "到达了世界的尽头~";
+                                td.setAttribute("style", "text-align: center");
+                                tr.appendChild(td);
+                                table.appendChild(tr);
+                                queryUserTablePageMax = true;
+                            }
+                        });
+                    })
+                    .catch((error) => console.error("Error:", error));
+            }
+            queryUp.addEventListener("click", function () {
+                if (!queryUserTablePageMax) {
+                    queryUserTableStart += 5;
+                    queryUserTable();
+                    queryUserTablePage++;
+                    userListPage.innerText = queryUserTablePage;
+                }
+            });
+            queryDn.addEventListener("click", function () {
+                if (queryUserTablePage > 1) {
+                    queryUserTableStart -= 5;
+                    queryUserTable();
+                    queryUserTablePage--;
+                    userListPage.innerText = queryUserTablePage;
+                    queryUserTablePageMax = false;
+                }
+            });
         </script>
         <script>
             // 编辑用户模块根据radio值改变input样式
