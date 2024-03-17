@@ -1,62 +1,8 @@
-.box {
-    background-color: rgba(255, 255, 255, 0.5);
-    border-radius: 10px;
-    padding: 10px;
-    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
-        2px 2px 10px rgba(0, 0, 0, 0.3);
-}
-.nav {
-    max-width: 1480px;
-    min-width: 350px;
-    margin: 0 auto;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-}
-.nav .title {
-    display: flex;
-    margin-left: 20px;
-}
-.nav .title .icon_person {
-    height: inherit;
-    width: 60px;
-    fill: #000;
-    flex: 1;
-    position: relative;
-    bottom: -2px;
-}
-.nav .title h1 {
-    flex: 4;
-    position: relative;
-    bottom: 2px;
-}
-.nav .icon_exit {
-    height: inherit;
-    width: 40px;
-    fill: #000;
-    position: relative;
-    top: 2px;
-}
 @media screen and (max-width: 900px) {
     .main .left {
         display: none;
     }
 }
-.main {
-    display: flex;
-    height: calc(100vh - 94px);
-    max-width: 1500px;
-    min-width: 370px;
-    margin: 0 auto;
-    justify-content: center;
-}
-
-.left {
-    max-width: 200px;
-    flex: 1;
-    margin-right: 10px;
-}
-
 .left h3 {
     text-align: center;
     margin-bottom: 20px;
@@ -76,12 +22,6 @@
     box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
         2px 2px 10px rgba(0, 0, 0, 0.3);
     z-index: 10;
-}
-.right {
-    padding-left: 15px;
-    flex: 4;
-    overflow-y: auto;
-    position: relative;
 }
 /*滚动条样式*/
 .right::-webkit-scrollbar {

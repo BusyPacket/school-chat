@@ -47,3 +47,36 @@ body {
     display: flex;
     justify-content: space-between;
 }
+.nav svg {
+    width: 40px;
+    fill: #000;
+    margin: 0 5px;
+    position: relative;
+    top: 3px;
+}
+.nav .title {
+    display: flex;
+}
+.main {
+    display: flex;
+    height: calc(100vh - 94px);
+    max-width: 1500px;
+    min-width: 370px;
+    margin: 0 auto;
+    justify-content: center;
+    position: relative;
+}
+.left {
+    max-width: 200px;
+    margin-right: 10px;
+    flex: 1;
+    position: relative;
+    display: block;
+    overflow-y: auto;
+}
+.right {
+    position: relative;
+    flex: 4;
+    max-width: 100%;
+    overflow-y: auto;
+}
