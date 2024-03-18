@@ -41,30 +41,40 @@
                     </div>
                     <div class="container query-user">
                         <h2>查询用户</h2>
-                        <form>
-                            <input type="text" placeholder="用户名" required />
-                            <button type="submit">查询</button>
+                        <form id="form-query-user">
+                            <div>
+                                <input
+                                    type="text"
+                                    placeholder="用户名"
+                                    name="username"
+                                    required
+                                />
+                                <button type="submit">查询</button>
+                            </div>
                         </form>
                     </div>
                     <div class="container add-user">
                         <h2>新建用户</h2>
-                        <form>
+                        <form id="form-add-user">
                             <input
                                 class="input"
                                 type="text"
                                 placeholder="用户名"
+                                name="username"
                                 required
                             />
                             <input
                                 class="input"
                                 type="password"
                                 placeholder="密码"
+                                name="password"
                                 required
                             />
                             <input
                                 class="input"
                                 type="password"
                                 placeholder="确认密码"
+                                name="password-again"
                                 required
                             />
                             <div class="special">
@@ -74,19 +84,29 @@
                                         <input
                                             type="radio"
                                             name="state"
+                                            value="1"
                                             checked="true"
                                         />
                                         启用
-                                        <input type="radio" name="state" />
+                                        <input
+                                            type="radio"
+                                            name="state"
+                                            value="0"
+                                        />
                                         禁用
                                     </div>
                                     <div>
                                         管理
-                                        <input type="radio" name="admin" />
+                                        <input
+                                            type="radio"
+                                            name="admin"
+                                            value="1"
+                                        />
                                         启用
                                         <input
                                             type="radio"
                                             name="admin"
+                                            value="0"
                                             checked="true"
                                         />
                                         禁用
@@ -98,21 +118,33 @@
                     </div>
                     <div class="container remove-user">
                         <h2>删除用户</h2>
-                        <form>
-                            <input type="text" placeholder="用户id" required />
-                            <button type="submit">删除</button>
+                        <form id="form-remove-user">
+                            <div>
+                                <input
+                                    type="text"
+                                    placeholder="用户id"
+                                    name="user-id"
+                                    required
+                                />
+                                <button type="submit">删除</button>
+                            </div>
                         </form>
                     </div>
                     <div class="container modify-user">
                         <h2>编辑用户</h2>
-                        <form>
-                            <input type="text" placeholder="用户id" required />
+                        <form id="form-edit-user">
+                            <input
+                                type="text"
+                                name="user-id"
+                                placeholder="用户id"
+                                required
+                            />
                             <ul class="modify-user-radio">
                                 <li>
                                     <label for="optionLable00">
                                         <input
                                             id="optionLable00"
-                                            name="modify-user-radio"
+                                            name="edit-user-radio"
                                             type="radio"
                                             checked="checked"
                                             value="username"
@@ -124,7 +156,7 @@
                                     <label for="optionLable01">
                                         <input
                                             id="optionLable01"
-                                            name="modify-user-radio"
+                                            name="edit-user-radio"
                                             type="radio"
                                             value="password"
                                         />
@@ -135,7 +167,7 @@
                                     <label for="optionLable02">
                                         <input
                                             id="optionLable02"
-                                            name="modify-user-radio"
+                                            name="edit-user-radio"
                                             type="radio"
                                             value="state"
                                         />
@@ -146,7 +178,7 @@
                                     <label for="optionLable03">
                                         <input
                                             id="optionLable03"
-                                            name="modify-user-radio"
+                                            name="edit-user-radio"
                                             type="radio"
                                             value="admin"
                                         />
@@ -157,7 +189,7 @@
                                     <label for="optionLable04">
                                         <input
                                             id="optionLable04"
-                                            name="modify-user-radio"
+                                            name="edit-user-radio"
                                             type="radio"
                                             value="groups"
                                         />
@@ -168,6 +200,7 @@
                             <input
                                 id="modifyUserValueInput"
                                 type="text"
+                                name="value"
                                 placeholder="新用户名"
                                 required
                             />
@@ -186,7 +219,6 @@
             </div>
         </div>
         <script src="../static/js/utils.js"></script>
-        <!-- <script src="../static/js/axios_api.js"></script> -->
         <script src="../static/js/ajax.js"></script>
         <script>
             // svg 加载
@@ -194,12 +226,10 @@
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
 
             // ajax 请求
-            // handleSubmit(
-            //     "form_change_username",
-            //     "/manager",
-            //     "change_username_msg",
-            //     "change_username_msg"
-            // );
+            ajaxFormSubmit("/manager", "form-query-user", "query-user");
+            ajaxFormSubmit("/manager", "form-add-user", "add-user");
+            ajaxFormSubmit("/manager", "form-remove-user", "remove-user");
+            ajaxFormSubmit("/manager", "form-edit-user", "edit-user");
 
             var queryUserTableStart = 1;
             var queryUserTablePage = 0;
@@ -242,17 +272,9 @@
                         userList.forEach((user) => {
                             if (user) {
                                 let tr = document.createElement("tr");
+                                data = handleUserInfo(user);
                                 for (let j in user) {
                                     let td = document.createElement("td");
-                                    if (j === "state") {
-                                        if (user[j] === 1) {
-                                            user[j] = "启用";
-                                        } else {
-                                            user[j] = "禁用";
-                                        }
-                                    } else if (j === "latest_login_time") {
-                                        user[j] = timestampToDate(user[j]);
-                                    }
                                     td.innerText = user[j];
                                     tr.appendChild(td);
                                 }

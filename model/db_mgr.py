@@ -28,6 +28,15 @@ class DBManager:
         query = f'INSERT INTO {table_name} VALUES (NULL, {placeholders})'
         self.cursor.execute(query, data)
         self.conn.commit()
+    
+    def delete_data(self, table_name, id):
+        query = f'DELETE FROM {table_name} WHERE id = ?'
+        self.cursor.execute(query, (id,))
+        if self.cursor.rowcount > 0:
+            self.conn.commit()
+            return "删除用户成功"
+        else:
+            return "找不到该用户"
 
     def update_user_data(self, table_name, field_name, field_value, update_field, update_value):
         query = f"UPDATE {table_name} SET {update_field} = ? WHERE {field_name} = ?"
@@ -60,19 +69,3 @@ class DBManager:
 
     def close_connection(self):
         self.conn.close()
-
-# 在其他文件中调用该文件方法的示范:
-# 注意：创建对象和关闭连接要成对出现
-
-# from db_mgr import DBManager
-# 
-# db = DBManager()
-# db.create_table('test', ['id INTEGER PRIMARY KEY', 'username TEXT', 'password TEXT', 'state INTEGER', 'admin INTEGER'])
-# db.insert_data('test', ('test1', 'pass', 1, 0))
-# db.insert_data('test', ('test2', 'pass', 0, 1))
-# print(db.query_table('userinfo'))
-# db.close_connection()
-# 
-# db = DBManager()
-# db.create_table('test', ['id INTEGER PRIMARY KEY', 'username TEXT', 'password TEXT', 'state INTEGER', 'admin INTEGER'])
-# db.close_connection()

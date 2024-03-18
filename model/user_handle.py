@@ -1,0 +1,111 @@
+from .utils import *
+from .db_mgr import DBManager
+import hashlib
+
+
+def check_login(username, password):
+    db = DBManager()
+    if username == '' or password == '':
+        msg = "账号和密码是必填项"
+    else:
+        userinfo = db.query_user_data('userinfo', 'username', username)
+        sha256_password = hashlib.sha256(password.encode()).hexdigest()
+        if not userinfo:
+            msg = "用户名不存在"
+        elif userinfo['state'] == 0:
+            msg = "该用户已被管理员禁用"
+        elif userinfo['password'] != sha256_password:
+            msg = "密码错误"
+        else:
+            user = User(**userinfo)
+            login_user(user)
+            print(f"用户{username}登录成功")
+            msg = "success" 
+            db.update_user_data('userinfo', 'username', username, 'latest_login_time', get_timestamp())
+    db.close_connection()
+    return msg
+
+
+def register(username, password, password_again, state, admin):
+    db = DBManager()
+    if username == '' or password == '' or password_again == '':
+        msg = "账号和密码是必填项"
+    elif password != password_again:
+        msg = "输入密码不一致"
+    elif db.query_user_data('userinfo', 'username', username):
+        msg = "用户名已存在"
+    else:
+        sha256_password = hashlib.sha256(password.encode()).hexdigest()
+        if admin == '1':
+            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admin'))
+        elif admin == '0':
+            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone'))
+        else:
+            print("在注册用户时遇到未知的admin类型")
+        
+        msg = "注册成功！请点击返回"
+        print(f"用户{username}注册成功")
+    
+    db.close_connection()
+    return msg
+
+
+def change_username(username, new_username):
+    if new_username == '':
+        return "用户名不能为空"
+    else:
+        db = DBManager()
+        if db.query_user_data('userinfo', 'username', new_username):
+            db.close_connection()
+            return "用户名已存在"
+        else:
+            db.update_user_data('userinfo', 'username', username, 'username', new_username)
+            db.close_connection()
+            return "修改成功，刷新页面获取新用户名"
+
+
+def change_password(username, old_passowrd, new_passowrd, new_passowrd_again):
+    old_passowrd = hashlib.sha256(old_passowrd.encode()).hexdigest()
+    new_passowrd = hashlib.sha256(new_passowrd.encode()).hexdigest()
+    new_passowrd_again = hashlib.sha256(new_passowrd_again.encode()).hexdigest()
+
+    if old_passowrd == '' or new_passowrd =='' or new_passowrd_again == '':
+        return "三个密码是必填项"
+    elif new_passowrd != new_passowrd_again:
+        return "输入的新密码不一致"
+    elif old_passowrd == new_passowrd:
+        return "新密码与旧密码不能相同"
+    else:
+        db = DBManager()
+        userinfo = db.query_user_data('userinfo', 'username', username)
+        if old_passowrd != userinfo['password']:
+            db.close_connection()
+            return "旧密码不对"
+        else:
+            db.update_user_data('userinfo', 'username', username, 'password', new_passowrd)
+            db.close_connection()
+            return "更改成功！"
+
+
+def submit_work_order(username, issue):  
+    if issue == '':
+        return "反馈不能为空"
+    else:
+        db = DBManager()
+        db.insert_data('issue_list', (username, int(time.time()), issue))
+        db.close_connection()
+        return "反馈提交成功，后端真的接收了数据"
+
+
+def manager_editUser(editType, inputData, userId):
+    db = DBManager()
+    if editType == 'password':
+        inputData = hashlib.sha256(inputData.encode()).hexdigest()
+    if db.query_user_data('userinfo', 'id', userId):
+        db.update_user_data('userinfo', 'id', userId, editType, inputData)
+        msg = "修改成功"
+    else:
+        msg = "用户不存在"
+    db.close_connection()
+    return msg
+

@@ -1,16 +1,17 @@
 from model.utils import *
 from model.db_mgr import DBManager
-from model.pg_login import check_login, register
-from model.pg_personal import change_username, change_password, submit_work_order
-# from model.pg_manager import
+from model.user_handle import check_login, register, change_username, change_password, submit_work_order
 from model.channels import channels
 from model.my_socket_io import MySocketio
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
 from pathlib import Path
 
+
 app = Flask(__name__)
+app.config ['JSON_SORT_KEYS'] = False
 app.secret_key = 'your_secret_key_here'
+
 
 # socketio = SocketIO(app) 
 socketio = SocketIO(app, cors_allowed_origins='*') # 解决跨域问题
@@ -59,7 +60,9 @@ def get_userinfo():
         userinfo = db.query_user_data('userinfo', 'username', username)
         db.close_connection()
         userinfo.pop('password')
-        return jsonify(userinfo)
+        # return jsonify(userinfo) 不要自动排序
+        response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
+        return response
     else:
         return jsonify(error='Not logged in'), 401
 
@@ -94,7 +97,7 @@ def login():
             password = request.form['register_password']
             password_again = request.form['register_password_again']
 
-            result = register(username, password, password_again)
+            result = register(username, password, password_again, '1', '0')
             return jsonify({'register_msg': result})
 
         else:
@@ -194,8 +197,13 @@ def upload_img():
 # 管理模块
 @app.route('/manager', methods=['GET', 'POST'])
 @login_required
-@check_access('admins')  
+@check_access('admins')
 def manager():
+    def delPassword(userinfo):
+        if userinfo:
+            userinfo.pop('password')
+        return userinfo
+    
     if request.method == 'POST':
         form_type = request.form['form_type']
         username = current_user.username
@@ -205,12 +213,48 @@ def manager():
             userList = []
             for i in range(start, start + 5):
                 userinfo = db.query_user_data('userinfo', 'id', i)
-                if userinfo:
-                    userinfo.pop('password')
+                userinfo = delPassword(userinfo)
+                print(userinfo)
                 userList.append(userinfo)
-            db.close_connection()   
+            db.close_connection()
             response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
             return response
+
+        elif form_type == "query-user":
+            db = DBManager()
+            userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
+            db.close_connection()
+            userinfo = delPassword(userinfo)
+            response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
+            return response
+        
+        elif form_type == 'add-user':
+            username = request.form['username']
+            password = request.form['password']
+            password_again = request.form['password-again']
+            state = request.form['state']
+            admin = request.form['admin']
+            result = register(username, password, password_again, state, admin)
+            return jsonify({'msg': result})
+        
+        elif form_type == 'remove-user':
+            userId = request.form['user-id']
+            db = DBManager()
+            result = db.delete_data('userinfo', userId)
+            db.close_connection()
+            return jsonify({'msg': result})
+
+        elif form_type == 'edit-user':
+            userId = request.form['user-id']
+            editType = request.form['edit-user-radio']
+            print(editType)
+            data = request.form[editType]
+            print(data)
+            result = manager_editUser(editType, data, userId)
+            return jsonify({'msg': result})
+
+        else:
+            print("error")
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)

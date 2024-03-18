@@ -28,3 +28,5 @@
     -   system
     -   chat
     -   user
+
+合并 pesonal.py 并删除 注意 submitworkoder，import
