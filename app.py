@@ -1,6 +1,6 @@
 from model.utils import *
 from model.db_mgr import DBManager
-from model.user_handle import check_login, register, change_username, change_password, submit_work_order
+from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
 from model.channels import channels
 from model.my_socket_io import MySocketio
 from flask_socketio import SocketIO
@@ -209,13 +209,9 @@ def manager():
         username = current_user.username
         if form_type == "queryUserTable":
             start = int(request.form['start'])
+            length = int(request.form['length'])
             db = DBManager()
-            userList = []
-            for i in range(start, start + 5):
-                userinfo = db.query_user_data('userinfo', 'id', i)
-                userinfo = delPassword(userinfo)
-                print(userinfo)
-                userList.append(userinfo)
+            userList = db.query_user_table(start, length)   
             db.close_connection()
             response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
             return response
@@ -225,6 +221,10 @@ def manager():
             userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
             db.close_connection()
             userinfo = delPassword(userinfo)
+            if userinfo == None:
+                userinfo = {
+                "msg": "该用户不存在"
+            }
             response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
             return response
         
@@ -247,14 +247,12 @@ def manager():
         elif form_type == 'edit-user':
             userId = request.form['user-id']
             editType = request.form['edit-user-radio']
-            print(editType)
-            data = request.form[editType]
-            print(data)
+            data = request.form['value']
             result = manager_editUser(editType, data, userId)
             return jsonify({'msg': result})
-
+        
         else:
-            print("error")
+            return jsonify({'msg': '非法操作！未知的操作类型'})
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)

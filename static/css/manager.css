@@ -138,7 +138,7 @@
     width: 300px;
     gap: 8px;
 }
-.query-user form div {
+.query-user form div:last-child {
     display: flex;
     gap: 8px;
 }
@@ -206,7 +206,7 @@
     width: 300px;
     gap: 8px;
 }
-.remove-user form div {
+.remove-user form div:last-child {
     display: flex;
     gap: 8px;
 }

@@ -7,7 +7,7 @@ db = DBManager()
 db.create_table('userinfo', ['id INTEGER PRIMARY KEY', 'username TEXT', 'password TEXT', 'state INTEGER', 'latest_login_time INTEGER', 'groups TEXT'])
 
 # 创建 root 用户
-userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
+userinfo = db.query_user_data('userinfo', 'username', 'root')
 if userinfo == None:
     root_password = 'schoolchat'
     sha256_hash = hashlib.sha256(root_password.encode()).hexdigest()

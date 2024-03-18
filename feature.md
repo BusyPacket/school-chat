@@ -1,7 +1,3 @@
-# 系统
-
--   https 网站 python
-
 # 功能
 
 -   笔记页面
@@ -15,18 +11,9 @@
 -   课表，作息表，带上班级参数
 -   音乐界面
 
-# 管理界面
-
--   导航栏
-    -   用户管理（查看所有用户，删除用户，设置属组等）
-    -   issu 列表
-    -   聊天管理，创建删除频道，设置频道权限，修改 channels.py 文件
-
 # 日志系统
 
 -   消息等级
     -   system
     -   chat
     -   user
-
-合并 pesonal.py 并删除 注意 submitworkoder，import

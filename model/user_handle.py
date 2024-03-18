@@ -3,6 +3,13 @@ from .db_mgr import DBManager
 import hashlib
 
 
+def change_group(groupsList):
+    string = ''
+    for i in groupsList:
+        string = string + i +','
+    return string[:-1]
+
+
 def check_login(username, password):
     db = DBManager()
     if username == '' or password == '':
@@ -99,11 +106,38 @@ def submit_work_order(username, issue):
 
 def manager_editUser(editType, inputData, userId):
     db = DBManager()
-    if editType == 'password':
-        inputData = hashlib.sha256(inputData.encode()).hexdigest()
-    if db.query_user_data('userinfo', 'id', userId):
-        db.update_user_data('userinfo', 'id', userId, editType, inputData)
-        msg = "修改成功"
+    userinfo = db.query_user_data('userinfo', 'id', userId)
+    if userinfo:
+        doIt = True
+        if editType == 'username' and db.query_user_data('userinfo', 'username', inputData):
+            msg = "用户名已存在"
+            doIt = False
+        elif editType == 'password':
+            inputData = hashlib.sha256(inputData.encode()).hexdigest()
+        elif editType == 'admin':
+            if inputData == '1':
+                if 'admins' in userinfo['groups']:
+                    msg = "该用户本来就是管理员"
+                    doIt = False
+                else:
+                    userinfo['groups'].append('admins')
+                    inputData = change_group(userinfo['groups'])
+                    editType = 'groups'
+            elif inputData == '0':
+                if 'admins' in userinfo['groups']:
+                    userinfo['groups'].remove('admins')
+                    inputData = change_group(userinfo['groups'])      
+                    editType = 'groups'       
+                else:
+                    msg = "该用户本来就不是管理员"
+                    doIt = False
+            else:
+                msg = "请输入0或1"
+                doIt = False
+
+        if doIt:
+            db.update_user_data('userinfo', 'id', userId, editType, inputData)
+            msg = "修改成功"
     else:
         msg = "用户不存在"
     db.close_connection()

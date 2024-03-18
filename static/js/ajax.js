@@ -51,12 +51,20 @@ function displayDataAtFormTop(formId, data) {
     data = handleUserInfo(data);
     const form = document.getElementById(formId);
     const tips = form.querySelector("p");
+    function show(data, tips) {
+        Object.entries(data).forEach(([key, value]) => {
+            const p = document.createElement("p");
+            p.textContent = `${key}: ${value}`;
+            tips.appendChild(p);
+            p.style.color = "red";
+        });
+    }
     if (tips) {
-        tips.textContent = JSON.stringify(data);
+        tips.innerHTML = "";
+        show(data, tips);
     } else {
         const tips = document.createElement("p");
-        tips.textContent = JSON.stringify(data);
-        tips.style.color = "red";
+        show(data, tips);
         form.insertBefore(tips, form.firstChild);
     }
 }

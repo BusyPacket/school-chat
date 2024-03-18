@@ -51,6 +51,21 @@ class DBManager:
         self.cursor.execute(query)
         return self.cursor.fetchall()
     
+    def query_user_table(self, start, length): # 分页查询
+        query = f"SELECT * FROM userinfo LIMIT {start}, {length}"
+        self.cursor.execute(query)
+        list_tup_userinfos = self.cursor.fetchall()  # 使用 fetchall() 来获取所有结果行
+        list_dic_userinfos = []
+        for i in list_tup_userinfos:
+            dic_userinfo = {}
+            dic_userinfo['id'] = i[0]
+            dic_userinfo['username'] = i[1]
+            dic_userinfo['state'] = i[3]
+            dic_userinfo['latest_login_time'] = i[4]
+            dic_userinfo['groups'] = i[5].split(',')
+            list_dic_userinfos.append(dic_userinfo)
+        return list_dic_userinfos
+
     def query_user_data(self, table_name, field_name, value):
         query = f"SELECT * FROM {table_name} WHERE {field_name} = ?"
         self.cursor.execute(query, (value,))

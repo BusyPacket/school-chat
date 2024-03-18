@@ -198,7 +198,7 @@
                                 </li>
                             </ul>
                             <input
-                                id="modifyUserValueInput"
+                                id="editUserValueInput"
                                 type="text"
                                 name="value"
                                 placeholder="新用户名"
@@ -231,7 +231,8 @@
             ajaxFormSubmit("/manager", "form-remove-user", "remove-user");
             ajaxFormSubmit("/manager", "form-edit-user", "edit-user");
 
-            var queryUserTableStart = 1;
+            var queryUserTableStart = 0;
+            var queryUserTableLength = 5; // 一次查询多少条记录，可以自行更改，别搞太大（
             var queryUserTablePage = 0;
             var queryUserTablePageMax = false;
             const queryUp = document.getElementById("queryUserTable-up");
@@ -246,15 +247,15 @@
                 const formData = new FormData();
                 formData.append("form_type", "queryUserTable");
                 formData.append("start", queryUserTableStart);
+                formData.append("length", queryUserTableLength);
                 fetch("/manager", {
                     method: "POST",
                     body: formData,
                 })
                     .then((response) => response.json())
-                    .then((data) => {
-                        let table = document.getElementById("user-list");
+                    .then((userList) => {
+                        const table = document.getElementById("user-list");
                         table.innerHTML = "";
-                        let userList = data;
                         let th = [
                             "id",
                             "用户名",
@@ -279,16 +280,17 @@
                                     tr.appendChild(td);
                                 }
                                 table.appendChild(tr);
-                            } else {
-                                let tr = document.createElement("tr");
-                                let td = document.createElement("td");
-                                td.innerText = "到达了世界的尽头~";
-                                td.setAttribute("style", "text-align: center");
-                                tr.appendChild(td);
-                                table.appendChild(tr);
-                                queryUserTablePageMax = true;
                             }
                         });
+                        if (userList.length < 5) {
+                            queryUserTablePageMax = true;
+                            let tr = document.createElement("tr");
+                            let td = document.createElement("td");
+                            td.innerText = "到达了世界的尽头~";
+                            td.setAttribute("style", "text-align: center");
+                            tr.appendChild(td);
+                            table.appendChild(tr);
+                        }
                     })
                     .catch((error) => console.error("Error:", error));
             }
@@ -313,8 +315,8 @@
         <script>
             // 编辑用户模块根据radio值改变input样式
             const modifyUserRadioElements =
-                document.getElementsByName("modify-user-radio");
-            let valueInput = document.getElementById("modifyUserValueInput");
+                document.getElementsByName("edit-user-radio");
+            let valueInput = document.getElementById("editUserValueInput");
             modifyUserRadioElements.forEach((radio) => {
                 radio.addEventListener("change", () => {
                     if (radio.value === "username") {
