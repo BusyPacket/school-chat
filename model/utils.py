@@ -28,6 +28,6 @@ def make_file_name(fileExtension, timestamp):
     unique_file_name = f"{timestamp}_{unique_id}.{fileExtension}"
     return unique_file_name
 
-# 时间戳
+# 获取时间戳
 def get_timestamp():
     return int(time.time())

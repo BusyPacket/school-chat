@@ -134,7 +134,12 @@
 /* 查询用户样式 */
 .query-user form {
     display: flex;
+    flex-direction: column;
     width: 300px;
+    gap: 8px;
+}
+.query-user form div {
+    display: flex;
     gap: 8px;
 }
 .query-user form input {
@@ -196,7 +201,12 @@
 
 /* 删除用户样式 */
 .remove-user form {
+    display: flex;
+    flex-direction: column;
     width: 300px;
+    gap: 8px;
+}
+.remove-user form div {
     display: flex;
     gap: 8px;
 }

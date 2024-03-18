@@ -74,3 +74,19 @@ function timestampToDate(timestamp) {
         return "从未登录";
     }
 }
+
+// humanreadable 用户信息
+function handleUserInfo(userInfo) {
+    for (let i in userInfo) {
+        if (i === "state") {
+            if (userInfo[i] === 1) {
+                userInfo[i] = "启用";
+            } else {
+                userInfo[i] = "禁用";
+            }
+        } else if (i === "latest_login_time") {
+            userInfo[i] = timestampToDate(userInfo[i]);
+        }
+    }
+    return userInfo;
+}

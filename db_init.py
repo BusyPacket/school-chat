@@ -7,9 +7,11 @@ db = DBManager()
 db.create_table('userinfo', ['id INTEGER PRIMARY KEY', 'username TEXT', 'password TEXT', 'state INTEGER', 'latest_login_time INTEGER', 'groups TEXT'])
 
 # 创建 root 用户
-root_password = 'schoolchat'
-sha256_hash = hashlib.sha256(root_password.encode()).hexdigest()
-db.insert_data('userinfo', ('root', sha256_hash, 1, '', 'everyone,admins'))
+userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
+if userinfo == None:
+    root_password = 'schoolchat'
+    sha256_hash = hashlib.sha256(root_password.encode()).hexdigest()
+    db.insert_data('userinfo', ('root', sha256_hash, 1, '', 'everyone,admins'))
 
 # 创建 issue_list 数据表
 db.create_table('issue_list', ['id INTEGER PRIMARY KEY', 'username TEXT', 'time INTEGER', 'issue TEXT'])
