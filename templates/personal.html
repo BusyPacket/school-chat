@@ -18,16 +18,21 @@
                 <h1>个人中心</h1>
             </div>
 
-            <a href="{{ url_for('index') }}">
-                <div class="icon_exit"></div>
-            </a>
+            <div class="area">
+                <a href="{{ url_for('index') }}">
+                    <div class="icon_exit"></div>
+                </a>
+                <button id="menu_display_button" type="button">
+                    <div class="icon_menu"></div>
+                </button>
+            </div>
         </div>
         <div class="main">
-            <div class="box left">
+            <div class="box left" id="left_menu">
                 <h3 class="login_user">
                     当前用户：<span class="login_user_span"></span>
                 </h3>
-                <ul>
+                <ul id="menu">
                     <li><a href="#change_username">修改昵称</a></li>
                     <li><a href="#change_password">修改密码</a></li>
                     <li><a href="#submit_work_order">问题反馈</a></li>
@@ -170,16 +175,26 @@
                 const username =
                     document.getElementsByClassName("login_user_span");
                 for (let i = 0; i < username.length; i++) {
-                    username[i].innerText = userInfo.username;
+                    username[i].textContent = userInfo.username;
                 }
                 const groups = document.getElementsByClassName("group_span");
                 for (let i = 0; i < groups.length; i++) {
-                    groups[i].innerText = userInfo.groups;
+                    groups[i].textContent = userInfo.groups;
+                    if (userInfo.groups.includes("admins")) {
+                        const menu = document.getElementById("menu");
+                        let a = document.createElement("a");
+                        a.href = "/manager";
+                        a.textContent = "网站管理";
+                        const li = document.createElement("li");
+                        li.appendChild(a);
+                        menu.appendChild(li);
+                    }
                 }
             };
             // svg
             fetchAndSetIcon("icon_save.svg", "icon_save", "提交");
             fetchAndSetIcon("icon_person.svg", "icon_person", "个人");
+            fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
 
             // ajax处理
@@ -201,6 +216,50 @@
                 "submit_work_order_msg",
                 "submit_work_order_msg"
             );
+        </script>
+        <script>
+            // 移动端菜单栏状态切换
+            var menu_display = false;
+            const left_menu = document.getElementById("left_menu");
+            const menu_button = document.getElementById("menu_display_button");
+            menu_button.addEventListener("click", function () {
+                menu_display = !menu_display;
+                if (menu_display) {
+                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+                    left_menu.style.display = "block";
+                } else {
+                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+                    left_menu.style.display = "none";
+                }
+            });
+            // 设置媒体查询条件
+            const mediaQuery = window.matchMedia("(min-width: 900px)");
+
+            function handleMediaQueryChange(e) {
+                // 获取所有类名为'left'的div元素
+                const divs = document.querySelectorAll(".left");
+
+                // 根据媒体查询结果设置display属性
+                if (e.matches) {
+                    // 如果屏幕宽度大于768px，设置display为block
+                    divs.forEach((div) => {
+                        div.style.display = "block";
+                    });
+                } else {
+                    // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
+                    divs.forEach((div) => {
+                        div.style.display = "none"; // 或者保持原有样式
+                        menu_display = false;
+                        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+                    });
+                }
+            }
+
+            // 监听媒体查询状态变化
+            mediaQuery.addEventListener("change", handleMediaQueryChange);
+
+            // 初始检查
+            handleMediaQueryChange(mediaQuery);
         </script>
     </body>
 </html>

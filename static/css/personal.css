@@ -1,6 +1,30 @@
+.nav .area {
+    display: flex;
+    flex-direction: row-reverse;
+}
+.nav .area button {
+    display: none;
+    background-color: transparent;
+    border-radius: 10px;
+}
+@media screen and (max-width: 900px) {
+    .nav .area button {
+        display: block;
+    }
+}
 @media screen and (max-width: 900px) {
     .main .left {
         display: none;
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        top: 0;
+        width: 300px;
+        background: linear-gradient(
+            to bottom right,
+            rgb(195, 236, 230),
+            rgb(226, 238, 249)
+        );
     }
 }
 .left h3 {
@@ -21,7 +45,6 @@
     background-color: #eee;
     box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
         2px 2px 10px rgba(0, 0, 0, 0.3);
-    z-index: 10;
 }
 /*滚动条样式*/
 .right::-webkit-scrollbar {
