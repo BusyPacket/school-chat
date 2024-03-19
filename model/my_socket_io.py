@@ -1,13 +1,48 @@
-import json
-
 from flask import request, session
 from flask_socketio import Namespace, emit, send, disconnect
 from flask_login import current_user
-from threading import Timer
-
-from model.history_msg import HistoryMsg
 from model.utils import get_timestamp
-from model.message import code_msg, text_msg, img_msg, file_msg
+import json
+
+
+class Message:
+    def __init__(self, sender: str, send_time: str, data_type: int, data: str, o_file_name: str):
+        self.sender: str = sender
+        self.send_time: str = send_time
+        self.data_type: int = data_type
+        self.data: str = data
+        self.o_file_name: str = o_file_name
+
+
+class HistoryMsg:
+    def __init__(self):
+        self.history_messages = []
+        self.chat_online_list = []
+
+    def history_msg_add(self, message):
+        
+        self.history_messages.append(message)
+        # 只保留最近的30条消息
+        if len(self.history_messages) > 30:
+            self.history_messages = self.history_messages[-30:]
+
+
+def text_msg(sender: str, send_time: str, data: str) -> str:
+    return json.dumps(Message(sender, send_time, 'text', data, "").__dict__)
+
+
+def code_msg(sender: str, send_time: str, data: str) -> str:
+    return json.dumps(Message(sender, send_time, 'code', data, "").__dict__)
+
+
+def img_msg(sender: str, send_time: str, data: str) -> str:
+    return json.dumps(Message(sender, send_time, 'imgName', data, "").__dict__)
+
+def file_msg(sender: str, send_time: str, data: str, o_file_name: str) -> str:
+    return json.dumps(Message(sender, send_time, 'fileName', data, o_file_name).__dict__)
+
+
+
 
 
 class MySocketio(Namespace):

@@ -1,4 +1,4 @@
-class Socketio {
+class SocketIo {
     constructor(channel) {
         this.channel = channel;
         this.url = "/chat/" + channel;

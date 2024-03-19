@@ -189,7 +189,7 @@ def upload_img():
         os.makedirs(upload_folder, exist_ok=True)  # 确保上传路径存在，如果不存在则创建
         # 保存文件
         file.save(os.path.join(upload_folder, filename))
-        return filename, 200
+        return jsonify(filename)
 
     return 'Something went wrong', 400
 

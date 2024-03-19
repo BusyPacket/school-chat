@@ -71,10 +71,9 @@
                 </div>
             </div>
         </div>
-        <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/socket_api.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/axios_api.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/channel.js') }}"></script>
+        <script src="../static/js/utils.js"></script>
+        <script src="../static/js/socket_api.js"></script>
+        <script src="../static/js/channel.js"></script>
         <script>
             // svg 加载
             fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
@@ -203,7 +202,7 @@
                     my_socket = null;
                 }
                 msg_window.innerHTML = "";
-                my_socket = new Socketio(channel);
+                my_socket = new SocketIo(channel);
             }
 
             // 文字发送处理
@@ -232,24 +231,18 @@
                 .getElementById("imageInput")
                 .addEventListener("change", function () {
                     const file = this.files[0]; // 获取选择的文件对象
-
                     if (file) {
-                        // 创建一个 FormData 对象来构建表单数据
                         const formData = new FormData();
-                        formData.append("static_img", file); // 直接添加文件对象
-                        // 使用 axios 发送 FormData
-                        axios({
-                            method: "post",
-                            url: "/upload_static", // 替换为你的上传 URL
-                            data: formData,
-                            headers: {
-                                "Content-Type": "multipart/form-data",
-                            },
+                        formData.append("static_img", file); // 添加文件对象
+                        fetch("/upload_static", {
+                            method: "POST",
+                            body: formData,
                         })
+                            .then((response) => response.json())
                             .then(function (fileName) {
                                 const data = {
                                     send_type: "img",
-                                    message: fileName.data,
+                                    message: fileName,
                                 };
                                 my_socket.send(JSON.stringify(data));
                             })
@@ -260,28 +253,24 @@
                     // 清空input元素的值
                     this.value = "";
                 });
+
             // 文件发送处理
             document
                 .getElementById("fileInput")
                 .addEventListener("change", function () {
                     const file = this.files[0]; // 获取选择的文件对象
                     if (file) {
-                        // 创建一个 FormData 对象来构建表单数据
                         const formData = new FormData();
-                        formData.append("static_file", file); // 直接添加文件对象
-                        // 使用 axios 发送 FormData
-                        axios({
-                            method: "post",
-                            url: "/upload_static", // 替换为你的上传 URL
-                            data: formData,
-                            headers: {
-                                "Content-Type": "multipart/form-data",
-                            },
+                        formData.append("static_file", file);
+                        fetch("/upload_static", {
+                            method: "POST",
+                            body: formData,
                         })
+                            .then((response) => response.json())
                             .then(function (fileName) {
                                 const data = {
                                     send_type: "file",
-                                    message: fileName.data,
+                                    message: fileName,
                                     o_file_name: file.name,
                                 };
                                 my_socket.send(JSON.stringify(data));

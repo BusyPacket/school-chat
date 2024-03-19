@@ -64,23 +64,14 @@
 
 # v2.2.0
 
--   修复
-    -   修复了跨域无法访问 SocketIO 的问题
--   优化
-    -   优化 css，提高样式复用率
+-   修复了跨域无法访问 SocketIO 的问题
+-   在 userinfo 表添加“最后登录时间”字段
+-   删除了 axiosAPI.js
+-   全面优化代码
 -   安全
     -   在 get_userinfo 路由中去除 password 键，提高安全性
     -   在后端用 sha256 加密密码字段
--   管理
-    -   新增管理界面
-        -   用户管理
-        -   聊天管理
-        -   反馈查收
-    -   在 userinfo 表添加“最后登录时间”字段
-    -   userinfo 表数据结构：
-        -   id INTEGER
-        -   username TEXT
-        -   password TEXT
-        -   state INTEGER
-        -   latest_login_time INTEGER
-        -   groups TEXT
+-   新增管理界面，功能如下：
+    -   用户管理
+    -   聊天管理
+    -   反馈查收

@@ -38,8 +38,7 @@
                 </div>
             </div>
         </div>
-        <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/axios_api.js') }}"></script>
+        <script src="../static/js/utils.js"></script>
         <script>
             //获取当前日期函数
             function getNowFormatDate() {
@@ -55,7 +54,6 @@
                     };
                 Object.keys(obj).forEach((key) => {
                     if (obj[key] < 10) obj[key] = `0${obj[key]}`;
-                    // console.log(obj[key])
                 });
                 var time = `${obj.year}年${obj.month}月${obj.strDate}日 ${obj.week} ${obj.hour}:${obj.minute}:${obj.second}`;
                 document.getElementById("date").innerText = time;
