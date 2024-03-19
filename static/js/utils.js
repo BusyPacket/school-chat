@@ -78,13 +78,15 @@ function timestampToDate(timestamp) {
 // humanreadable 用户信息
 function handleUserInfo(userInfo) {
     for (let i in userInfo) {
-        if (i === "state") {
+        if (i === "状态") {
             if (userInfo[i] === 1) {
                 userInfo[i] = "启用";
-            } else {
+            } else if (userInfo[i] === 0) {
                 userInfo[i] = "禁用";
+            } else {
+                userInfo[i] = "错误";
             }
-        } else if (i === "latest_login_time") {
+        } else if (i === "最后登录时间" || i === "提交时间") {
             userInfo[i] = timestampToDate(userInfo[i]);
         }
     }

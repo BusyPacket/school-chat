@@ -58,13 +58,26 @@ class DBManager:
         list_dic_userinfos = []
         for i in list_tup_userinfos:
             dic_userinfo = {}
-            dic_userinfo['id'] = i[0]
-            dic_userinfo['username'] = i[1]
-            dic_userinfo['state'] = i[3]
-            dic_userinfo['latest_login_time'] = i[4]
-            dic_userinfo['groups'] = i[5].split(',')
+            dic_userinfo['用户id'] = i[0]
+            dic_userinfo['用户名'] = i[1]
+            dic_userinfo['状态'] = i[3]
+            dic_userinfo['最后登录时间'] = i[4]
+            dic_userinfo['属组'] = i[5].split(',')
             list_dic_userinfos.append(dic_userinfo)
         return list_dic_userinfos
+
+    def query_issue_table(self, start, length):
+        query = f"SELECT * FROM issue_list LIMIT {start}, {length}"
+        self.cursor.execute(query)
+        list_tup_issues = self.cursor.fetchall()
+        list_dic_issues = []
+        for i in list_tup_issues:
+            dic_issue = {}
+            dic_issue['用户名'] = i[1]
+            dic_issue['提交时间'] = i[2]
+            dic_issue['反馈内容'] = i[3]
+            list_dic_issues.append(dic_issue)
+        return list_dic_issues
 
     def query_user_data(self, table_name, field_name, value):
         query = f"SELECT * FROM {table_name} WHERE {field_name} = ?"

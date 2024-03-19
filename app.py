@@ -250,9 +250,20 @@ def manager():
             data = request.form['value']
             result = manager_editUser(editType, data, userId)
             return jsonify({'msg': result})
-        
+        elif form_type == 'queryIssueTable':
+            start = int(request.form['start'])
+            length = int(request.form['length'])
+
+            db = DBManager()
+            issueList = db.query_issue_table(start, length)
+            db.close_connection()
+
+            response = Response(json.dumps(issueList, sort_keys=False), mimetype='application/json')
+            return response
+
         else:
             return jsonify({'msg': '非法操作！未知的操作类型'})
+    
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)

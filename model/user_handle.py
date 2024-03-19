@@ -44,7 +44,7 @@ def register(username, password, password_again, state, admin):
     else:
         sha256_password = hashlib.sha256(password.encode()).hexdigest()
         if admin == '1':
-            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admin'))
+            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admins'))
         elif admin == '0':
             db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone'))
         else:
@@ -101,7 +101,7 @@ def submit_work_order(username, issue):
         db = DBManager()
         db.insert_data('issue_list', (username, int(time.time()), issue))
         db.close_connection()
-        return "反馈提交成功，后端真的接收了数据"
+        return "反馈提交成功"
 
 
 def manager_editUser(editType, inputData, userId):
@@ -142,4 +142,3 @@ def manager_editUser(editType, inputData, userId):
         msg = "用户不存在"
     db.close_connection()
     return msg
-

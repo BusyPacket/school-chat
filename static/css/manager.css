@@ -88,13 +88,13 @@
     width: 40px;
 }
 .show-userinfo table tr td:nth-child(4) {
-    width: 100px;
+    width: 150px;
 }
 .show-userinfo table tr td:nth-child(5) {
     width: 300px;
 }
-.show-userinfo table::-webkit-scrollbar,
-.show-userinfo td::-webkit-scrollbar {
+table::-webkit-scrollbar,
+table td::-webkit-scrollbar {
     height: 7px;
 }
 .show-userinfo table::-webkit-scrollbar-thumb,
@@ -279,4 +279,28 @@
 .modify-user form button:hover {
     background-color: #0da2ff;
     color: #fff;
+}
+.show-issue table {
+    border-collapse: collapse;
+    overflow-x: scroll;
+    display: block;
+}
+.show-issue table tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+.show-issue table td {
+    border-bottom: 1px solid #999;
+    padding: 10px;
+    overflow-x: auto;
+}
+table tr td:nth-child(1) {
+    width: 50px;
+}
+table tr td:nth-child(2) {
+    width: 150px;
+}
+table tr td:nth-child(3) {
+    width: 200px;
 }

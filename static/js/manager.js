@@ -1,0 +1,136 @@
+// 编辑用户模块根据radio值改变input样式
+const modifyUserRadioElements = document.getElementsByName("edit-user-radio");
+let valueInput = document.getElementById("editUserValueInput");
+modifyUserRadioElements.forEach((radio) => {
+    radio.addEventListener("change", () => {
+        if (radio.value === "username") {
+            valueInput.setAttribute("type", "text");
+            valueInput.setAttribute("placeholder", "新用户名");
+        } else if (radio.value === "password") {
+            valueInput.setAttribute("type", "password");
+            valueInput.setAttribute("placeholder", "新密码");
+        } else if (radio.value === "state") {
+            valueInput.setAttribute("type", "text");
+            valueInput.setAttribute("placeholder", "输入0（禁用）或1（启用）");
+        } else if (radio.value === "admin") {
+            valueInput.setAttribute("type", "text");
+            valueInput.setAttribute("placeholder", "输入0（禁用）或1（启用）");
+        } else if (radio.value === "groups") {
+            valueInput.setAttribute("type", "text");
+            valueInput.setAttribute("placeholder", "英文逗号隔开，不要有空格");
+        } else {
+            console.log("在编辑用户中出现未知的radio类型");
+        }
+    });
+});
+
+// 查询table
+function TableEventListener(
+    formType,
+    tableId,
+    tablePageEle,
+    buttonUp,
+    buttonDn
+) {
+    this.formType = formType;
+    this.tableId = tableId;
+    this.tablePage = 1;
+    this.tablePageElement = document.getElementById(tablePageEle);
+    this.tablePageMax = false;
+    this.upButton = document.getElementById(buttonUp);
+    this.dnButton = document.getElementById(buttonDn);
+    this.queryStart = 0;
+    this.queryStep = 5; // 一次性查询多少条数据
+    this.initialize = function () {
+        this.queryTable();
+        this.tablePageElement.innerText = this.tablePage;
+    };
+    const self = this; // 保存对当前对象的引用
+    document.addEventListener("DOMContentLoaded", function () {
+        self.initialize(); // 在DOM加载完成后运行初始化逻辑
+    });
+    this.addEventListeners = function () {
+        this.upButton.addEventListener("click", () => {
+            if (!this.tablePageMax) {
+                this.queryStart += 5;
+                this.queryTable();
+                this.tablePage++;
+                this.tablePageElement.innerText = this.tablePage;
+            }
+        });
+        this.dnButton.addEventListener("click", () => {
+            if (this.tablePage > 1) {
+                this.queryStart -= 5;
+                this.queryTable();
+                this.tablePage--;
+                this.tablePageMax = false;
+                this.tablePageElement.innerText = this.tablePage;
+            }
+        });
+    };
+    this.queryTable = function () {
+        const formData = new FormData();
+        formData.append("form_type", this.formType);
+        formData.append("start", this.queryStart);
+        formData.append("length", this.queryStep);
+        fetch("/manager", {
+            method: "POST",
+            body: formData,
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                const table = document.getElementById(this.tableId);
+                table.innerHTML = "";
+                // 制作表头
+                let tr = document.createElement("tr");
+                for (const key in data[0]) {
+                    let td = document.createElement("td");
+                    td.textContent = key;
+                    td.style.fontWeight = "bold";
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+                // 插入内容
+                data.forEach((info) => {
+                    if (info) {
+                        let tr = document.createElement("tr");
+                        data = handleUserInfo(info);
+                        for (let j in info) {
+                            let td = document.createElement("td");
+                            td.innerText = info[j];
+                            tr.appendChild(td);
+                        }
+                        table.appendChild(tr);
+                    }
+                });
+                if (data.length < 5) {
+                    this.tablePageMax = true;
+                    let tr = document.createElement("tr");
+                    let td = document.createElement("td");
+                    td.innerText = "到达了世界的尽头~";
+                    td.setAttribute("style", "text-align: center");
+                    tr.appendChild(td);
+                    table.appendChild(tr);
+                }
+            })
+            .catch((error) => console.error("Error:", error));
+    };
+}
+
+const userTableListener = new TableEventListener(
+    "queryUserTable",
+    "user-list",
+    "user-list-page",
+    "queryUserTable-up",
+    "queryUserTable-dn"
+);
+userTableListener.addEventListeners();
+
+const issueTableListener = new TableEventListener(
+    "queryIssueTable",
+    "issue-table",
+    "issue-page",
+    "issue-button-up",
+    "issue-button-dn"
+);
+issueTableListener.addEventListeners();
