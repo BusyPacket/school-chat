@@ -1,3 +1,9 @@
+[server]
+host = "127.0.0.1"
+port = 8080
+debug = "True" # 首字母要大写
+
+[chat]
 channels = [
     {channel = "public"     , channel_name = '公共' , access_group =  "everyone"},
     {channel = "competition", channel_name = '竞赛' , access_group = "competition"},

@@ -21,7 +21,7 @@ login_manager.init_app(app)
 
 # 初始化频道列表
 config = toml.load('config.toml')
-for channel in config['channels']:
+for channel in config['chat']['channels']:
     socketio.on_namespace(MySocketio('/chat/' + channel['channel'], channel['channel_name'], channel['access_group']))
 
 # 未授权的用户重定向到登录页面
@@ -144,7 +144,7 @@ def personal_center():
 @login_required
 def get_rooms():
     json_dict = {
-        'channels': config['channels']
+        'channels': config['chat']['channels']
     }
     return jsonify(json_dict)
 
@@ -278,4 +278,4 @@ def logout():
 
 # school_chat 启动！
 if __name__ == "__main__":
-    socketio.run(app, host='0.0.0.0', port=8080, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host = config['server']['host'], port = config['server']['port'], debug = config['server']['debug'], allow_unsafe_werkzeug=True)
