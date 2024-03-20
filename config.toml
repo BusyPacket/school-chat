@@ -22,11 +22,3 @@ access_group = "competition"
 channel = "22network3"
 channel_name = "22网3"
 access_group = "everyone"
-[[chat.channels]]
-channel = "1"
-channel_name = "2"
-access_group = "3"
-[[chat.channels]]
-channel = "111"
-channel_name = "2"
-access_group = "3"

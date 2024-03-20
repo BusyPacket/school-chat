@@ -144,6 +144,7 @@ def personal_center():
 @app.route('/api/get_channels', methods=['GET'])
 @login_required
 def get_rooms():
+    config = toml.load('config.toml')
     json_dict = {
         'channels': config['chat']['channels']
     }
@@ -257,6 +258,19 @@ def manager():
             channelList = read_channel_show()
             response = Response(json.dumps(channelList, sort_keys=False), mimetype='application/json')
             return response
+
+        elif form_type == 'add-channel':
+            channel = request.form['namespace']
+            channel_name = request.form['channel-name']
+            access_group = request.form['access-group']
+            result = add_channel(channel, channel_name, access_group)
+            socketio.on_namespace(MySocketio('/chat/' + channel, channel_name, access_group))
+            return jsonify({'msg': result})
+        
+        elif form_type == 'del-channel':
+            channel = request.form['namespace']
+            result = del_channel(channel)
+            return jsonify({'msg': result})
 
         elif form_type == 'queryIssueTable':
             start = int(request.form['start'])

@@ -50,7 +50,7 @@ def del_channel(channel_channel):
     config['chat']['channels'] = new_channels
     write_channel(config)
     
-    return "success"
+    return "从配置文件删除成功，彻底删除需要重启web"
 
 #print(add_channel("public", "2", "3"))
 #print(del_channel("1"))

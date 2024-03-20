@@ -68,7 +68,6 @@ table {
     border-collapse: collapse;
     overflow-x: auto;
     min-width: 200px;
-    /* display: block; */
     width: 100%;
 }
 table tr {
@@ -114,7 +113,6 @@ table td {
     width: 175px;
 }
 .query-user form button {
-    flex: 1;
     border-radius: 10px;
     border: 1px solid #0da2ff;
     background-color: transparent;
@@ -246,5 +244,28 @@ table td {
 }
 .modify-user form button:hover {
     background-color: #0da2ff;
+    color: #fff;
+}
+.add-channel form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.add-channel form button,
+.del-channel form button {
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    background-color: transparent;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    font-size: 18px;
+    width: 125px;
+}
+.add-channel form button:hover {
+    background-color: #0da2ff;
+    color: #fff;
+}
+.del-channel form button:hover {
+    background-color: red;
     color: #fff;
 }
