@@ -63,13 +63,8 @@ class SocketIo {
 
         // 消息接收处理
         this.socket.on("message", function (message) {
-            // console.log(message);
             add_msg_entity(message);
         });
-    }
-
-    onload_binaryImage(fileExtension, arrayBufferImage) {
-        this.socket.emit("binaryImage", fileExtension, arrayBufferImage);
     }
 
     send(data) {
@@ -81,7 +76,6 @@ let msg_window = document.getElementById("msg_window");
 
 // 用户消息接收展示
 function add_msg_entity(message) {
-    // console.log(message);
     // 把json数据变成对象
     let msg = JSON.parse(message);
     // 创建消息盒子

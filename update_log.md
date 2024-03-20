@@ -68,10 +68,11 @@
 -   在 userinfo 表添加“最后登录时间”字段
 -   删除了 axiosAPI.js
 -   全面优化代码
+-   新增配置文件 config.toml, 删除了 channels.py
 -   安全
     -   在 get_userinfo 路由中去除 password 键，提高安全性
     -   在后端用 sha256 加密密码字段
 -   新增管理界面，功能如下：（入口在个人中心的侧边栏，前提是你隶属于 admins 组，否则无权访问~）
     -   用户管理
-    -   聊天管理,toml 的聊天配置文件！！！！！！，完成后改 readme
+    -   聊天管理
     -   反馈查收

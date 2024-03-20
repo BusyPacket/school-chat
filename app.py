@@ -1,11 +1,11 @@
 from model.utils import *
 from model.db_mgr import DBManager
 from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
-from model.channels import channels
 from model.my_socket_io import MySocketio
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
 from pathlib import Path
+import toml
 
 
 app = Flask(__name__)
@@ -20,9 +20,9 @@ login_manager = LoginManager(app)
 login_manager.init_app(app)
 
 # 初始化频道列表
-for channel in channels:
+config = toml.load('config.toml')
+for channel in config['channels']:
     socketio.on_namespace(MySocketio('/chat/' + channel['channel'], channel['channel_name'], channel['access_group']))
-
 
 # 未授权的用户重定向到登录页面
 @login_manager.unauthorized_handler
@@ -144,7 +144,7 @@ def personal_center():
 @login_required
 def get_rooms():
     json_dict = {
-        'channels': channels
+        'channels': config['channels']
     }
     return jsonify(json_dict)
 
@@ -206,7 +206,6 @@ def manager():
     
     if request.method == 'POST':
         form_type = request.form['form_type']
-        username = current_user.username
         if form_type == "queryUserTable":
             start = int(request.form['start'])
             length = int(request.form['length'])
