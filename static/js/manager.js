@@ -126,6 +126,15 @@ const userTableListener = new TableEventListener(
 );
 userTableListener.addEventListeners();
 
+const channelTableListener = new TableEventListener(
+    "queryChannelTable",
+    "channel-table",
+    "channel-page",
+    "channel-button-up",
+    "channel-button-dn"
+);
+channelTableListener.addEventListeners();
+
 const issueTableListener = new TableEventListener(
     "queryIssueTable",
     "issue-table",

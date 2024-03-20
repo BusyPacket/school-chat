@@ -30,6 +30,7 @@
 }
 .right .container {
     margin-bottom: 30px;
+    overflow-x: auto;
 }
 .right .container h2 {
     margin-bottom: 10px;
@@ -63,56 +64,23 @@
 .right::-webkit-scrollbar-corner {
     border-radius: 5px;
 }
-.show-userinfo table {
+table {
     border-collapse: collapse;
-    overflow-x: scroll;
-    display: block;
+    overflow-x: auto;
+    min-width: 200px;
+    /* display: block; */
+    width: 100%;
 }
-.show-userinfo table tr {
-    display: table;
+table tr {
     width: 100%;
     table-layout: fixed;
 }
-.show-userinfo table td {
+table td {
     border-bottom: 1px solid #999;
     padding: 10px;
     overflow-x: auto;
 }
-.show-userinfo table tr td:nth-child(1) {
-    width: 40px;
-}
-.show-userinfo table tr td:nth-child(2) {
-    width: 150px;
-}
-.show-userinfo table tr td:nth-child(3) {
-    width: 40px;
-}
-.show-userinfo table tr td:nth-child(4) {
-    width: 150px;
-}
-.show-userinfo table tr td:nth-child(5) {
-    width: 300px;
-}
-table::-webkit-scrollbar,
-table td::-webkit-scrollbar {
-    height: 7px;
-}
-.show-userinfo table::-webkit-scrollbar-thumb,
-.show-userinfo td::-webkit-scrollbar-thumb {
-    border-radius: 10px;
-    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-    background-color: grey;
-}
-.show-userinfo table::-webkit-scrollbar-track,
-.show-userinfo td::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-    border-radius: 5px;
-    background-color: transparent;
-}
-.show-userinfo table::-webkit-scrollbar-corner,
-.show-userinfo td::-webkit-scrollbar-corner {
-    border-radius: 5px;
-}
+
 .pg-swap {
     margin-top: 10px;
     display: flex;
@@ -279,28 +247,4 @@ table td::-webkit-scrollbar {
 .modify-user form button:hover {
     background-color: #0da2ff;
     color: #fff;
-}
-.show-issue table {
-    border-collapse: collapse;
-    overflow-x: scroll;
-    display: block;
-}
-.show-issue table tr {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-}
-.show-issue table td {
-    border-bottom: 1px solid #999;
-    padding: 10px;
-    overflow-x: auto;
-}
-table tr td:nth-child(1) {
-    width: 50px;
-}
-table tr td:nth-child(2) {
-    width: 150px;
-}
-table tr td:nth-child(3) {
-    width: 200px;
 }

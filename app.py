@@ -2,6 +2,7 @@ from model.utils import *
 from model.db_mgr import DBManager
 from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
 from model.my_socket_io import MySocketio
+from model.config_editer import *
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
 from pathlib import Path
@@ -12,6 +13,7 @@ app = Flask(__name__)
 app.config ['JSON_SORT_KEYS'] = False
 app.secret_key = 'your_secret_key_here'
 
+config = toml.load('config.toml') # 读取配置文件
 
 # socketio = SocketIO(app) 
 socketio = SocketIO(app, cors_allowed_origins='*') # 解决跨域问题
@@ -20,7 +22,6 @@ login_manager = LoginManager(app)
 login_manager.init_app(app)
 
 # 初始化频道列表
-config = toml.load('config.toml')
 for channel in config['chat']['channels']:
     socketio.on_namespace(MySocketio('/chat/' + channel['channel'], channel['channel_name'], channel['access_group']))
 
@@ -249,6 +250,14 @@ def manager():
             data = request.form['value']
             result = manager_editUser(editType, data, userId)
             return jsonify({'msg': result})
+
+        elif form_type == 'queryChannelTable':
+            start = int(request.form['start'])
+            length = int(request.form['length'])
+            channelList = read_channel_show()
+            response = Response(json.dumps(channelList, sort_keys=False), mimetype='application/json')
+            return response
+
         elif form_type == 'queryIssueTable':
             start = int(request.form['start'])
             length = int(request.form['length'])

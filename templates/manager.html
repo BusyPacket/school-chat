@@ -210,7 +210,17 @@
                 </div>
                 <div class="container">
                     <h1 id="chat-manager">聊天管理</h1>
-                    修改频道列表&设置频道权限
+                    <div class="container">
+                        <h2>查看频道信息</h2>
+                        <table id="channel-table"></table>
+                        <div class="pg-swap">
+                            <button id="channel-button-dn">&lt;</button>
+                            第<span id="channel-page"></span>页
+                            <button id="channel-button-up">&gt;</button>
+                        </div>
+                    </div>
+                    <div class="container"><h2>添加&删除频道</h2></div>
+                    <div class="container"><h2>修改频道信息</h2></div>
                 </div>
                 <div class="container">
                     <h1 id="issue-manager">反馈查收</h1>
@@ -222,6 +232,8 @@
                             第<span id="issue-page"></span>页
                             <button id="issue-button-up">&gt;</button>
                         </div>
+                    </div>
+                    <div class="container">
                         <h2>清空反馈</h2>
                     </div>
                 </div>

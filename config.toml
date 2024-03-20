@@ -2,13 +2,31 @@
 host = "127.0.0.1"
 port = 8080
 debug = "True" # 首字母要大写
-
 [chat]
-channels = [
-    {channel = "public"     , channel_name = '公共' , access_group =  "everyone"},
-    {channel = "competition", channel_name = '竞赛' , access_group = "competition"},
-    {channel = "22network3" , channel_name = '22网3', access_group = "everyone"},
-]
-# channel       后端WebSocket名字空间，建议英文
-# channel_name  展示给用户的名字
-# access_group  哪些组的人可以访问这个频道
+# [[chat.channels]]
+# channel = "example" 后端WebSocket名字空间，建议英文
+# channel_name = "例子" 展示给用户的名字
+# access_group = "所有人" 哪些组的人可以访问这个频道
+
+[[chat.channels]]
+channel = "public"
+channel_name = "公共"
+access_group = "everyone"
+
+[[chat.channels]]
+channel = "competition"
+channel_name = "竞赛"
+access_group = "competition"
+
+[[chat.channels]]
+channel = "22network3"
+channel_name = "22网3"
+access_group = "everyone"
+[[chat.channels]]
+channel = "1"
+channel_name = "2"
+access_group = "3"
+[[chat.channels]]
+channel = "111"
+channel_name = "2"
+access_group = "3"

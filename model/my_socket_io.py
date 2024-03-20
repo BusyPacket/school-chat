@@ -42,9 +42,6 @@ def file_msg(sender: str, send_time: str, data: str, o_file_name: str) -> str:
     return json.dumps(Message(sender, send_time, 'fileName', data, o_file_name).__dict__)
 
 
-
-
-
 class MySocketio(Namespace):
     def __init__(self, namespace, channel, access_group):
         super().__init__(namespace)
