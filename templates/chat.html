@@ -5,11 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{{ title }}</title>
         <link href="../static/css/pub.css" type="text/css" rel="stylesheet" />
-        <link
-            href="../static/css/channel.css"
-            type="text/css"
-            rel="stylesheet"
-        />
+        <link href="../static/css/chat.css" type="text/css" rel="stylesheet" />
     </head>
     <body>
         <div class="box nav">
@@ -73,7 +69,7 @@
         </div>
         <script src="../static/js/utils.js"></script>
         <script src="../static/js/socket_api.js"></script>
-        <script src="../static/js/channel.js"></script>
+        <script src="../static/js/chat.js"></script>
         <script>
             // svg 加载
             fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
@@ -178,7 +174,7 @@
                             list_node.onclick = () => {
                                 document.getElementById("channel").innerText =
                                     channel.channel_name;
-                                join_channel(channel.channel);
+                                join_channel(channel.namespace);
                             };
                             channels_list.appendChild(list_node);
                         });

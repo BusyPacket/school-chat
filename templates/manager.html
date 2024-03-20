@@ -225,7 +225,7 @@
                             <input
                                 type="text"
                                 name="namespace"
-                                placeholder="命名空间"
+                                placeholder="命名空间（英文）"
                                 required
                             />
                             <input
@@ -267,8 +267,17 @@
                             <button id="issue-button-up">&gt;</button>
                         </div>
                     </div>
-                    <div class="container">
-                        <h2>清空反馈</h2>
+                    <div class="container del-issue">
+                        <h2>删除反馈</h2>
+                        <form id="form-del-issue">
+                            <input
+                                type="text"
+                                name="issue-id"
+                                placeholder="问题id"
+                                required
+                            />
+                            <button type="submit">删除</button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -288,6 +297,7 @@
             ajaxFormSubmit("/manager", "form-edit-user", "edit-user");
             ajaxFormSubmit("/manager", "form-add-channel", "add-channel");
             ajaxFormSubmit("/manager", "form-del-channel", "del-channel");
+            ajaxFormSubmit("/manager", "form-del-issue", "del-issue");
         </script>
     </body>
 </html>

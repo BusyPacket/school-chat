@@ -34,9 +34,9 @@ class DBManager:
         self.cursor.execute(query, (id,))
         if self.cursor.rowcount > 0:
             self.conn.commit()
-            return "删除用户成功"
+            return "删除成功"
         else:
-            return "找不到该用户"
+            return "该id不存在"
 
     def update_user_data(self, table_name, field_name, field_value, update_field, update_value):
         query = f"UPDATE {table_name} SET {update_field} = ? WHERE {field_name} = ?"
@@ -73,6 +73,7 @@ class DBManager:
         list_dic_issues = []
         for i in list_tup_issues:
             dic_issue = {}
+            dic_issue['问题id'] = i[0]
             dic_issue['用户名'] = i[1]
             dic_issue['提交时间'] = i[2]
             dic_issue['反馈内容'] = i[3]

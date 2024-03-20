@@ -17,13 +17,14 @@ config = toml.load('config.toml') # 读取配置文件
 
 # socketio = SocketIO(app) 
 socketio = SocketIO(app, cors_allowed_origins='*') # 解决跨域问题
+
 # 初始化登录管理器
 login_manager = LoginManager(app)  
 login_manager.init_app(app)
 
 # 初始化频道列表
 for channel in config['chat']['channels']:
-    socketio.on_namespace(MySocketio('/chat/' + channel['channel'], channel['channel_name'], channel['access_group']))
+    socketio.on_namespace(MySocketio('/chat/' + channel['namespace'], channel['channel_name'], channel['access_group']))
 
 # 未授权的用户重定向到登录页面
 @login_manager.unauthorized_handler
@@ -61,7 +62,6 @@ def get_userinfo():
         userinfo = db.query_user_data('userinfo', 'username', username)
         db.close_connection()
         userinfo.pop('password')
-        # return jsonify(userinfo) 不要自动排序
         response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
         return response
     else:
@@ -143,7 +143,7 @@ def personal_center():
 # 聊天部分
 @app.route('/api/get_channels', methods=['GET'])
 @login_required
-def get_rooms():
+def get_channels():
     config = toml.load('config.toml')
     json_dict = {
         'channels': config['chat']['channels']
@@ -151,11 +151,11 @@ def get_rooms():
     return jsonify(json_dict)
 
 
-@app.route('/channel')
+@app.route('/chat')
 @login_required
-def channel():
+def chat():
     title = "聊天室"
-    return render_template('channel.html', title=title)
+    return render_template('chat.html', title=title)
 
 
 @app.route('/upload_static', methods=['POST'])
@@ -255,21 +255,27 @@ def manager():
         elif form_type == 'queryChannelTable':
             start = int(request.form['start'])
             length = int(request.form['length'])
-            channelList = read_channel_show()
+            channelList = read_channel_show(start, length)
             response = Response(json.dumps(channelList, sort_keys=False), mimetype='application/json')
             return response
 
         elif form_type == 'add-channel':
-            channel = request.form['namespace']
+            namespace = request.form['namespace']
             channel_name = request.form['channel-name']
             access_group = request.form['access-group']
-            result = add_channel(channel, channel_name, access_group)
-            socketio.on_namespace(MySocketio('/chat/' + channel, channel_name, access_group))
+            result = add_channel(namespace, channel_name, access_group)
+            socketio.on_namespace(MySocketio('/chat/' + namespace, channel_name, access_group))
             return jsonify({'msg': result})
         
         elif form_type == 'del-channel':
-            channel = request.form['namespace']
-            result = del_channel(channel)
+            namespace = request.form['namespace']
+            # print(socketio.server.namespace_handlers)
+            if namespace in socketio.server.namespace_handlers:
+                del socketio.server.namespace_handlers['/chat/' + namespace]
+                result = del_channel(namespace)
+            else:
+                result = "该命名空间不存在"       
+            # print(socketio.server.namespace_handlers)
             return jsonify({'msg': result})
 
         elif form_type == 'queryIssueTable':
@@ -283,6 +289,13 @@ def manager():
             response = Response(json.dumps(issueList, sort_keys=False), mimetype='application/json')
             return response
 
+        elif form_type == 'del-issue':
+            issueId = request.form['issue-id']
+            db = DBManager()
+            result = db.delete_data('issue_list', issueId)
+            db.close_connection()
+            return jsonify({'msg': result})
+            
         else:
             return jsonify({'msg': '非法操作！未知的操作类型'})
     

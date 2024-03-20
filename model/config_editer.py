@@ -1,9 +1,10 @@
 import tomlkit
 import os
-def read_channel_show():
+def read_channel_show(start, length):
     with open('config.toml', 'r', encoding='utf-8') as f:
         config = tomlkit.parse(f.read())
-    return config['chat']['channels']
+    channels = config['chat']['channels'][start:start+length]
+    return channels
 
 def read_channel():
     with open('config.toml', 'r', encoding='utf-8') as f:
@@ -17,20 +18,20 @@ def write_channel(config):
 
 
 def check_duplicate_channel(config, channel_name):
-    channels = [channel['channel'] for channel in config['chat']['channels']]
+    channels = [channel['namespace'] for channel in config['chat']['channels']]
     if channel_name in channels:
         return True
     return False
 
 
-def add_channel(channel, channel_name, access_group):
+def add_channel(namespace, channel_name, access_group):
     config = read_channel()
     
-    if check_duplicate_channel(config, channel):
+    if check_duplicate_channel(config, namespace):
         return "命名空间重名"
     
     new_channel = {
-        'channel': channel,
+        'namespace': namespace,
         'channel_name': channel_name,
         'access_group': access_group
     }
@@ -40,18 +41,14 @@ def add_channel(channel, channel_name, access_group):
     return "添加频道成功"
 
 
-def del_channel(channel_channel):
+def del_channel(namespace):
     config = read_channel()
-    new_channels = [channel for channel in config['chat']['channels'] if channel['channel'] != channel_channel]
+    new_channels = [channel for channel in config['chat']['channels'] if channel['namespace'] != namespace]
     
     if len(new_channels) == len(config['chat']['channels']):
-        return f"{channel_channel} not found"
+        return f"配置文件中不存在命名空间{namespace}，但是运行中的命名空间{namespace}已被正确删除"
     
     config['chat']['channels'] = new_channels
     write_channel(config)
     
-    return "从配置文件删除成功，彻底删除需要重启web"
-
-#print(add_channel("public", "2", "3"))
-#print(del_channel("1"))
-#print(read_channel_show())
+    return "已动态删除该频道并从配置文件中移除"

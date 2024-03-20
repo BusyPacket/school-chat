@@ -246,26 +246,34 @@ table td {
     background-color: #0da2ff;
     color: #fff;
 }
-.add-channel form {
+.add-channel form,
+.del-channel form,
+.del-issue form {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    width: 237px;
 }
 .add-channel form button,
-.del-channel form button {
+.del-channel form button,
+.del-issue form button {
     border-radius: 10px;
     border: 1px solid #0da2ff;
     background-color: transparent;
     color: rgb(117, 117, 117);
     font-weight: bold;
     font-size: 18px;
-    width: 125px;
+    width: 237px;
+    height: 39px;
+    display: block;
 }
 .add-channel form button:hover {
     background-color: #0da2ff;
     color: #fff;
 }
-.del-channel form button:hover {
+.del-channel form button:hover,
+.del-issue form button:hover {
     background-color: red;
+    border: red;
     color: #fff;
 }
