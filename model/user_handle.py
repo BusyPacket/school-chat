@@ -26,7 +26,7 @@ def check_login(username, password):
         else:
             user = User(**userinfo)
             login_user(user)
-            print(f"用户{username}登录成功")
+            logger.info(f"用户{username}登录成功")
             msg = "success" 
             db.update_user_data('userinfo', 'username', username, 'latest_login_time', get_timestamp())
     db.close_connection()
@@ -48,10 +48,10 @@ def register(username, password, password_again, state, admin):
         elif admin == '0':
             db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone'))
         else:
-            print("在注册用户时遇到未知的admin类型")
+            logger.info("在注册用户时遇到未知的admin类型")
         
         msg = "注册成功！请点击返回"
-        print(f"用户{username}注册成功")
+        logger.info(f"用户{username}注册成功")
     
     db.close_connection()
     return msg

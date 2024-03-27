@@ -1,10 +1,8 @@
-import os
-import time
-
+import os, time, uuid
+from loguru import logger
 from flask import *
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-from flask_login.utils import user_logged_in
-import uuid
+from flask_login.utils import user_logged_in 
 
 
 class User(UserMixin):

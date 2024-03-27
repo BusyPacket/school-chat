@@ -13,8 +13,4 @@
 
 # 日志系统
 
--   消息等级
-    -   system
-    -   chat
-    -   user
-写入log文件，在web上可以查看log，看看有没有python库可以用
+    写入 log 文件，在 web 上可以查看 log（先做个下载日志文件吧，有时间做 web 预览）

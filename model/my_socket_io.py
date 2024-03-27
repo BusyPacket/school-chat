@@ -59,8 +59,7 @@ class MySocketio(Namespace):
                 emit('update_chat_online_list', self.history_msg.chat_online_list, broadcast=True)
                 emit('history_messages', self.history_msg.history_messages, to=request.sid) # to=request.sid 发给发起者
                 emit('join', f'系统：{username} 加入了 {self.channel}频道', broadcast=True)
-                print('join', f'系统：{username} 加入了 {self.channel}频道')
-            print('join', self.channel, self.history_msg.chat_online_list)
+                logger.info(f'聊天系统：{username} 加入了 {self.channel}频道')
 
     def on_disconnect(self):
         username = current_user.username
@@ -68,8 +67,7 @@ class MySocketio(Namespace):
             self.history_msg.chat_online_list.remove(username)
             emit('update_chat_online_list', self.history_msg.chat_online_list, broadcast=True)
             emit('quit', f'系统：{username} 离开了 {self.channel}频道', broadcast=True)
-            print('quit', f'系统：{username} 离开了 {self.channel}频道')
-        print('quit', self.channel, self.history_msg.chat_online_list)
+            logger.info(f'聊天系统：{username} 离开了 {self.channel}频道')
 
     def on_message(self, message):
         username = current_user.username
@@ -84,7 +82,7 @@ class MySocketio(Namespace):
         elif msg['send_type'] == 'file':
             data = file_msg(username, timestamp, msg['message'], msg['o_file_name'])
         else:
-            print("收到一条未知类型的消息")
-        print("chat_room_msg " + data)
+            logger.info(f'聊天系统：收到一条未知类型的消息')
+        logger.info(f'聊天系统：消息：' + data)
         self.history_msg.history_msg_add(data)
         emit('message', data, broadcast=True)

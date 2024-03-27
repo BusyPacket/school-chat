@@ -15,13 +15,13 @@ class DBManager:
 
     def create_table(self, table_name, columns):
         if self.table_exists(table_name):
-            print(f"{table_name}数据表已存在，请先手动删除再执行创建！")
+            logger.warning(f"{table_name}数据表已存在，请先手动删除再执行创建！")
         else:
             columns_str = ', '.join(columns)
             query = f'CREATE TABLE {table_name} ({", ".join(columns)})'
             self.cursor.execute(query)
             self.conn.commit()
-            print(f"{table_name}数据表创建成功")
+            logger.info(f"{table_name}数据表创建成功")
     
     def insert_data(self, table_name, data):
         placeholders = ', '.join(['?'] * (len(data)))

@@ -19,7 +19,7 @@ config = toml.load('config.toml') # 读取配置文件
 socketio = SocketIO(app, cors_allowed_origins='*') # 解决跨域问题
 
 # 初始化登录管理器
-login_manager = LoginManager(app)  
+login_manager = LoginManager(app)
 login_manager.init_app(app)
 
 # 初始化频道列表
@@ -102,7 +102,7 @@ def login():
             return jsonify({'register_msg': result})
 
         else:
-            print("客户端发送了未知表单类型")
+            logger.warning("客户端在登录页发送了未知的表单类型")
     else:
         return render_template('login.html')
 
@@ -135,7 +135,7 @@ def personal_center():
             return jsonify({'submit_work_order_msg': result})
 
         else:
-            print("客户端发送了未知表单类型")
+            logger.warning(f"用户{username}在个人中心发送了未知表单类型")
     else:
         return render_template('personal.html')
 
@@ -269,13 +269,13 @@ def manager():
         
         elif form_type == 'del-channel':
             namespace = request.form['namespace']
-            # print(socketio.server.namespace_handlers)
+            # logger.debug(socketio.server.namespace_handlers)
             if namespace in socketio.server.namespace_handlers:
                 del socketio.server.namespace_handlers['/chat/' + namespace]
                 result = del_channel(namespace)
             else:
-                result = "该命名空间不存在"       
-            # print(socketio.server.namespace_handlers)
+                result = "该命名空间不存在"
+            # logger.debug(socketio.server.namespace_handlers)
             return jsonify({'msg': result})
 
         elif form_type == 'queryIssueTable':
