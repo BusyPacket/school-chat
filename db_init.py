@@ -1,7 +1,13 @@
 from model.db_mgr import DBManager
 from model.utils import *
 import hashlib
+import os
 
+DATA_PATH = './data/'
+if not os.path.exists(DATA_PATH):
+    os.mkdir(DATA_PATH)
+    logger.info('create directory ./data/ done')    # 工地英语 ````
+    
 db = DBManager()
 
 # 创建 userinfo 数据表，这里 group 是关键字，所以要用中括号框起来
