@@ -1,5 +1,6 @@
 # SQLite 相关代码
 
+from model.utils import *
 import sqlite3
 
 DATABASE = './data/user.db'

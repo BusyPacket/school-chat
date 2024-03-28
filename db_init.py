@@ -1,4 +1,5 @@
 from model.db_mgr import DBManager
+from model.utils import *
 import hashlib
 
 db = DBManager()
