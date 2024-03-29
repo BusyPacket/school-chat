@@ -1,7 +1,6 @@
 from flask import request, session
 from flask_socketio import Namespace, emit, send, disconnect
 from flask_login import current_user
-from model.utils import get_timestamp
 from model.utils import *
 
 import json

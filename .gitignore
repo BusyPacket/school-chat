@@ -3,3 +3,4 @@ __pycache__/
 data/user.db
 model/__pycache__/
 static/chat_tmp/
+log/

@@ -4,6 +4,11 @@ from flask import *
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from flask_login.utils import user_logged_in 
 
+LOG_PATH = './log/'
+if not os.path.exists(LOG_PATH):
+    os.mkdir(LOG_PATH)
+
+log_file = logger.add('./log/{time}.log', rotation='00:00')
 
 class User(UserMixin):
     def __init__(self, id, username, password, state, latest_login_time, groups):

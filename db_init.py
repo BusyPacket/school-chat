@@ -6,7 +6,6 @@ import os
 DATA_PATH = './data/'
 if not os.path.exists(DATA_PATH):
     os.mkdir(DATA_PATH)
-    logger.info('create directory ./data/ done')    # 工地英语 ````
     
 db = DBManager()
 
