@@ -1,0 +1,136 @@
+@media screen and (max-width: 900px) {
+    .main .left {
+        display: none;
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        top: 0;
+        width: 300px;
+        background: linear-gradient(
+            to bottom right,
+            rgb(195, 236, 230),
+            rgb(226, 238, 249)
+        );
+    }
+}
+.left li a {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    position: relative;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+.left li a:hover {
+    background-color: #eee;
+    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
+        2px 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+.right .container {
+    margin-bottom: 30px;
+    overflow-x: auto;
+}
+.right .container h1,
+.right .container h2 {
+    margin-bottom: 10px;
+}
+
+.search-tag-radio {
+    display: flex;
+    /* justify-content: space-between; */
+    gap: 5px;
+}
+.search-tag-radio label {
+    font-size: 18px;
+}
+.search-tag-radio li {
+    display: inline-block;
+    position: relative;
+    list-style: none;
+}
+.search-tag-radio input[type="radio"] {
+    display: none;
+}
+.search-tag-radio span {
+    padding: 3px 7px;
+    display: inline-block;
+    border: 1px solid #5d8ed8;
+    border-radius: 10px;
+    line-height: 28px;
+    text-align: center;
+    color: rgb(117, 117, 117);
+    cursor: pointer;
+}
+.search-tag-radio input:checked + span {
+    background: rgba(93, 142, 216, 0.16);
+    border-color: #5d8ed8;
+    color: #5d8ed8;
+}
+.search-tag-radio form button {
+    border-radius: 10px;
+    border: 1px solid #0da2ff;
+    background-color: transparent;
+    color: rgb(117, 117, 117);
+    font-weight: bold;
+    flex: 2;
+    font-size: 18px;
+    line-height: 37px;
+}
+.search-tag-radio form button:hover {
+    background-color: #0da2ff;
+    color: #fff;
+}
+.resource-box {
+    margin: 15px 0;
+    padding-right: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    /* padding-left: 5px; */
+}
+
+.resource-box .item {
+    height: 100px;
+    padding: 7px;
+    border-radius: 5px;
+    width: 240px;
+    overflow: hidden;
+    display: flex;
+    gap: 5px;
+    background-color: #fff;
+    box-shadow: 2px 2px 5px #ccc;
+    position: relative;
+}
+@media screen and (max-width: 900px) {
+    .resource-box .item {
+        width: 100%;
+        margin-bottom: 3px;
+    }
+}
+.resource-box .item .vimg {
+    width: 50px;
+    height: 50px;
+    background-color: #ccc;
+    border-radius: 3px;
+}
+.resource-box .item h3 {
+    overflow: hidden;
+}
+.resource-box .item h3 p {
+    font-size: 15px;
+    color: grey;
+    font-weight: normal;
+}
+.resource-box .item .a_svg {
+    width: 40px;
+    z-index: 10;
+    position: absolute;
+    bottom: 0;
+    right: 5px;
+}
+/* 私人盘样式 */
+.private-storage {
+    display: none;
+}

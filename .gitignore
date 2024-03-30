@@ -1,6 +1,7 @@
 venv/
 __pycache__/
-data/user.db
+data/
 model/__pycache__/
 static/chat_tmp/
+static/resource/
 log/

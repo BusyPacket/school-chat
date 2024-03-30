@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }}</title>
+        <link href="../static/css/pub.css" type="text/css" rel="stylesheet" />
+        <link href="../static/css/cloud.css" type="text/css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="box nav">
+            <div class="title">
+                <div class="icon_cloud"></div>
+                <h1>网盘</h1>
+            </div>
+            <a href="{{ url_for('index') }}">
+                <div class="icon_exit"></div>
+            </a>
+        </div>
+        <div class="main">
+            <ul class="box left" id="left_menu">
+                <li><a href="#user-manager">资源站</a></li>
+                <li><a href="#chat-manager">私人盘(开发中)</a></li>
+            </ul>
+            <div class="box right y-scroll">
+                <div class="container resource-station">
+                    <h1>资源站</h1>
+                    <ul class="search-tag-radio">
+                        <li>
+                            <label for="optionLable00">
+                                <input
+                                    id="optionLable00"
+                                    name="resource-radio"
+                                    type="radio"
+                                    checked="checked"
+                                    value="setup"
+                                />
+                                <span class="option-label">安装包</span>
+                            </label>
+                        </li>
+                        <li>
+                            <label for="optionLable01">
+                                <input
+                                    id="optionLable01"
+                                    name="resource-radio"
+                                    type="radio"
+                                    value="doc"
+                                />
+                                <span class="option-label">文件</span>
+                            </label>
+                        </li>
+                    </ul>
+                    <ul class="resource-box" id="resource-box"></ul>
+                </div>
+                <div class="container private-storage">
+                    <h1>私人盘，和资源站切换显示，一个显示了另一个就不显示</h1>
+                    <p>容量</p>
+                </div>
+            </div>
+        </div>
+        <script src="../static/js/utils.js"></script>
+        <script src="../static/js/ajax.js"></script>
+        <script>
+            // svg 加载
+            fetchAndSetIcon("icon_cloud.svg", "icon_cloud", "");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
+            fetchAndSetIcon("icon_download.svg", "icon_download", "");
+
+            // ajax 请求
+            // ajaxFormSubmit("/manager", "form-query-user", "query-user");
+        </script>
+        <script>
+            // tag切换
+            const searchTag = document.getElementsByName("resource-radio");
+            const resourceList = document.getElementById("resource-box");
+            function fetchTag(value) {
+                const formData = new FormData();
+                // formData.append("form_type", "switchTag");
+                formData.append("type", value);
+                fetch("/cloud_resource", {
+                    method: "POST",
+                    body: formData,
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        resourceList.innerHTML = "";
+                        if (data["msg"].length == 0) {
+                            const container = document.createElement("p");
+                            container.textContent = "没有找到该类型的资源qwq";
+                            resourceList.appendChild(container);
+                        }
+                        for (let item of data["msg"]) {
+                            const container = document.createElement("li");
+                            container.classList.add("item");
+
+                            const img = document.createElement("div");
+                            const title = document.createElement("h3");
+                            const size = document.createElement("p");
+                            const a = document.createElement("a");
+                            title.textContent = item["name"];
+                            size.textContent = item["size"];
+                            img.classList.add("vimg");
+                            title.appendChild(size);
+                            a.href = item["path"];
+                            a.download = item["name"];
+                            const a_svg = document.createElement("img");
+                            a_svg.classList.add("a_svg");
+                            a_svg.src = "../static/svg/icon_download.svg";
+                            a.appendChild(a_svg);
+                            container.appendChild(img);
+                            container.appendChild(title);
+                            container.appendChild(a);
+                            resourceList.appendChild(container);
+                        }
+                    })
+                    .catch((error) => console.error("Error:", error));
+            }
+            fetchTag("setup");
+            searchTag.forEach((radio) => {
+                radio.addEventListener("change", () => {
+                    fetchTag(radio.value);
+                });
+            });
+        </script>
+    </body>
+</html>

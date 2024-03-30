@@ -3,6 +3,7 @@ from model.db_mgr import DBManager
 from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
 from model.my_socket_io import MySocketio
 from model.config_editer import *
+from model.resource import station
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
 from pathlib import Path
@@ -302,6 +303,27 @@ def manager():
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)
+
+
+# 网盘模块
+@app.route('/cloud', methods=['GET', 'POST'])
+@login_required
+def cloud():
+    if request.method == 'POST':
+        form_type = request.form['form_type']
+        if form_type == "":
+            pass
+    else:
+        title = "网盘"
+        return render_template('cloud.html', title=title)
+
+# 资源站信息返回api
+@app.route('/cloud_resource', methods=['GET', 'POST'])
+@login_required
+def cloud_resource():
+    if request.method == 'POST':
+        result = station.query_resource_type(request.form['type'])
+        return jsonify({'msg': result})
 
 
 # 退出登录模块
