@@ -11,13 +11,14 @@ if not os.path.exists(LOG_PATH):
 log_file = logger.add('./log/{time}.log', rotation='00:00')
 
 class User(UserMixin):
-    def __init__(self, id, username, password, state, latest_login_time, groups):
+    def __init__(self, id, username, password, state, latest_login_time, groups, uid):
         self.id = id
         self.username = username
         self.password = password
         self.state = state
         self.latest_login_time = latest_login_time
         self.groups = groups
+        self.uid = uid
 
     def is_active(self):
         return self.state == 1
@@ -34,3 +35,14 @@ def make_file_name(fileExtension, timestamp):
 # 获取时间戳
 def get_timestamp():
     return int(time.time())
+
+# 文件大小单位换算
+def get_file_size(file_path):
+    file_size = os.path.getsize(file_path)
+    units = ['bytes', 'KB', 'MB', 'GB', 'TB']
+    unit_index = 0
+    while file_size > 1024 and unit_index < len(units) - 1:
+        file_size /= 1024
+        unit_index += 1
+
+    return f"{file_size:.2f} {units[unit_index]}"

@@ -44,9 +44,9 @@ def register(username, password, password_again, state, admin):
     else:
         sha256_password = hashlib.sha256(password.encode()).hexdigest()
         if admin == '1':
-            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admins'))
+            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admins', str(uuid.uuid4())))
         elif admin == '0':
-            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone'))
+            db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone', str(uuid.uuid4())))
         else:
             logger.info("在注册用户时遇到未知的admin类型")
         

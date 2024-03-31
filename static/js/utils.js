@@ -92,3 +92,46 @@ function handleUserInfo(userInfo) {
     }
     return userInfo;
 }
+
+// 侧边栏响应式
+var menu_display = false;
+const left_menu = document.getElementById("left_menu");
+const menu_button = document.getElementById("menu_display_button");
+menu_button.addEventListener("click", function () {
+    menu_display = !menu_display;
+    if (menu_display) {
+        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+        left_menu.style.display = "block";
+    } else {
+        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+        left_menu.style.display = "none";
+    }
+});
+// 设置媒体查询条件
+const mediaQuery = window.matchMedia("(min-width: 900px)");
+
+function handleMediaQueryChange(e) {
+    // 获取所有类名为'left'的div元素
+    const divs = document.querySelectorAll(".left");
+
+    // 根据媒体查询结果设置display属性
+    if (e.matches) {
+        // 如果屏幕宽度大于768px，设置display为block
+        divs.forEach((div) => {
+            div.style.display = "block";
+        });
+    } else {
+        // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
+        divs.forEach((div) => {
+            div.style.display = "none"; // 或者保持原有样式
+            menu_display = false;
+            menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+        });
+    }
+}
+
+// 监听媒体查询状态变化
+mediaQuery.addEventListener("change", handleMediaQueryChange);
+
+// 初始检查
+handleMediaQueryChange(mediaQuery);

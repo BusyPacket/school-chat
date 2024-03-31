@@ -1,8 +1,8 @@
 import time
 import os
 PATH = './static/resource/'
-if not os.path.exists(PATH):
-    os.mkdir(PATH)
+
+os.makedirs(PATH, exist_ok=True)
 
 def get_file_size(file_path):
     file_size = os.path.getsize(file_path)

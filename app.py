@@ -161,7 +161,7 @@ def chat():
 
 @app.route('/upload_static', methods=['POST'])
 @login_required
-def upload_img():
+def upload_static():
     # 分类上传的静态资源
     if 'static_img' in request.files:
         file = request.files['static_img']
@@ -174,7 +174,7 @@ def upload_img():
     
     if file:
         # 获取并处理文件名
-        o_filename = secure_filename(file.filename)
+        o_filename = file.filename
         fileExtension = Path(o_filename)
         timestamp = get_timestamp()
         filename = make_file_name(fileExtension, timestamp)
@@ -317,13 +317,89 @@ def cloud():
         title = "网盘"
         return render_template('cloud.html', title=title)
 
-# 资源站信息返回api
+# 资源站信息返回 api
 @app.route('/cloud_resource', methods=['GET', 'POST'])
 @login_required
 def cloud_resource():
     if request.method == 'POST':
         result = station.query_resource_type(request.form['type'])
         return jsonify({'msg': result})
+
+# 私人盘信息返回 api
+@app.route('/cloud_private_list', methods=['GET', 'POST'])
+@login_required
+def cloud_private():
+    # private_disk = PrivateDisk(current_user.uid)
+    # self.max_capacity = 1073741824 # 1GB
+    directory = './data/private_disk/' + current_user.uid + '/'
+    os.makedirs(directory, exist_ok=True)
+    files = os.listdir(directory)
+    files_list = []
+    for file in files:
+        file_name = file
+        file_size = get_file_size(directory + file)
+        file_ctime = os.path.getctime(directory + file)
+        files_list.append({"name": file_name, "size": file_size, "ctime": file_ctime})
+    
+    def get_total_directory_size(directory):
+        total_size = 0
+        for dirpath, dirnames, filenames in os.walk(directory):
+            for f in filenames:
+                fp = os.path.join(dirpath, f)
+                if os.path.isfile(fp):
+                    total_size += os.path.getsize(fp)
+        return total_size / 1024 / 1024 / 1024
+    
+    disk_info = {
+        "max_size" : 1,
+        "use_size" : get_total_directory_size(directory),
+        "files_list" : files_list
+    }
+    return jsonify(disk_info)
+
+# 私人盘上传文件 api
+@app.route('/cloud_private/upload', methods=['POST'])
+@login_required
+def upload_file():
+    file = request.files['file']
+    if file:
+        directory = './data/private_disk/' + current_user.uid + '/'
+        os.makedirs(directory, exist_ok=True)
+        filename = file.filename
+        file.save(os.path.join(directory, filename))
+        return jsonify("upload is ok")
+    else:
+        return 'Something went wrong', 400
+
+    
+# 私人盘下载文件 api
+@app.route('/cloud_private/download/<filename>')
+@login_required
+def download_file(filename):
+    directory = './data/private_disk/' + current_user.uid
+    try:
+        return send_from_directory(directory, filename, as_attachment=True)
+    except FileNotFoundError:
+        abort(404)
+
+
+# 私人盘删除文件 api
+@app.route('/cloud_private/delete/<filename>')
+@login_required
+def delete_file(filename):
+    directory = './data/private_disk/' + current_user.uid
+    if filename:
+        try:
+            file_path = os.path.join(directory, filename)
+            if os.path.exists(file_path):
+                os.remove(file_path) 
+                return 'File deleted successfully'
+            else:
+                return 'File not found'
+        except Exception as e:
+            return f'Error deleting file: {str(e)}'
+    else:
+        return 'No filename provided'
 
 
 # 退出登录模块

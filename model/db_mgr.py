@@ -93,6 +93,7 @@ class DBManager:
             dic_userinfo['state'] = tup_userinfo[3]
             dic_userinfo['latest_login_time'] = tup_userinfo[4]
             dic_userinfo['groups'] = tup_userinfo[5].split(',')
+            dic_userinfo['uid'] = tup_userinfo[6]
             return dic_userinfo
         else:
             return None
