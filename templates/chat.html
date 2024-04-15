@@ -162,8 +162,9 @@
             window.send = function () {
                 if (my_socket.socket.connected === false) {
                     return;
-                } else if (msg_in.value) {
+                } else if (msg_in.value.length != 0 && msg_in.value != "\n") {
                     // 消息不为空才会发送到后端
+		    console.log(msg_in.value);
                     let send_type;
                     if (send_text_mode) {
                         send_type = "code";
