@@ -1,0 +1,52 @@
+.left {
+    flex: 0.6;
+}
+button {
+    background: transparent;
+}
+.left li a,
+.left button {
+    width: 100%;
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    position: relative;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+.left li a:hover,
+.left button:hover {
+    background-color: #eee;
+    box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
+        2px 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+.note-menu {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 7px;
+    padding: 7px;
+    padding-left: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+.note-content {
+    background: rgba(255, 255, 255, 0.3);
+    width: calc(100% - 14px);
+    height: calc(100% - 65px);
+    border-radius: 7px;
+    padding: 7px;
+    resize: none;
+    border: none;
+    outline: none;
+    font-family: "微软雅黑";
+}
+.button-area {
+    display: flex;
+    gap: 10px;
+}
+.button-area button:hover {
+    font-weight: bold;
+}

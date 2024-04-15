@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ title }}</title>
+        <link href="../static/css/pub.css" type="text/css" rel="stylesheet" />
+        <link href="../static/css/note.css" type="text/css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="box nav">
+            <div class="title">
+                <div class="icon_note"></div>
+                <h1>笔记本-<span id="cloud-mode-show"></span></h1>
+            </div>
+            <div class="area">
+                <a href="{{ url_for('index') }}">
+                    <div class="icon_exit"></div>
+                </a>
+                <button id="menu_display_button" type="button">
+                    <div class="icon_menu"></div>
+                </button>
+            </div>
+        </div>
+        <div class="main">
+            <div class="box left" id="left_menu">
+                <button>新建笔记本</button>
+                <ul>
+                    <li><a href="#">Python</a></li>
+                    <li><a href="#">硬件</a></li>
+                </ul>
+            </div>
+            <div class="box right y-scroll">
+                <div class="note-menu">
+                    <p>上一次保存：1分钟前</p>
+                    <div class="button-area">
+                        <button type="button">保存</button>
+                        <button type="button">重命名</button>
+
+                        <button type="button">导出为txt</button>
+                        <button type="button">删除</button>
+                    </div>
+                </div>
+                <textarea
+                    class="note-content"
+                    placeholder="做点笔记吧"
+                ></textarea>
+            </div>
+        </div>
+        <script src="../static/js/utils.js"></script>
+        <script src="../static/js/ajax.js"></script>
+        <script>
+            // svg 加载
+            fetchAndSetIcon("icon_note.svg", "icon_note", "");
+            fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
+            // fetchAndSetIcon("icon_reload.svg", "icon_reload", "");
+
+            // ajax 请求
+            // ajaxFormSubmit("/manager", "form-query-user", "query-user");
+        </script>
+    </body>
+</html>
