@@ -1,3 +1,6 @@
+import json
+import os
+
 from model.utils import *
 from model.db_mgr import DBManager
 from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
@@ -171,7 +174,7 @@ def upload_static():
         file_type = 'file'
     else:
         return 'No file part', 400
-    
+
     if file:
         # 获取并处理文件名
         o_filename = file.filename
@@ -188,7 +191,7 @@ def upload_static():
             upload_folder = os.path.join(current_dir, 'static', 'chat_tmp', 'file')
         else:
             return 'unknown type', 400
-        
+
         os.makedirs(upload_folder, exist_ok=True)  # 确保上传路径存在，如果不存在则创建
         # 保存文件
         file.save(os.path.join(upload_folder, filename))
@@ -206,14 +209,14 @@ def manager():
         if userinfo:
             userinfo.pop('password')
         return userinfo
-    
+
     if request.method == 'POST':
         form_type = request.form['form_type']
         if form_type == "queryUserTable":
             start = int(request.form['start'])
             length = int(request.form['length'])
             db = DBManager()
-            userList = db.query_user_table(start, length)   
+            userList = db.query_user_table(start, length)
             db.close_connection()
             response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
             return response
@@ -229,7 +232,7 @@ def manager():
             }
             response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
             return response
-        
+
         elif form_type == 'add-user':
             username = request.form['username']
             password = request.form['password']
@@ -238,7 +241,7 @@ def manager():
             admin = request.form['admin']
             result = register(username, password, password_again, state, admin)
             return jsonify({'msg': result})
-        
+
         elif form_type == 'remove-user':
             userId = request.form['user-id']
             db = DBManager()
@@ -267,7 +270,7 @@ def manager():
             result = add_channel(namespace, channel_name, access_group)
             socketio.on_namespace(MySocketio('/chat/' + namespace, channel_name, access_group))
             return jsonify({'msg': result})
-        
+
         elif form_type == 'del-channel':
             namespace = request.form['namespace']
             # logger.debug(socketio.server.namespace_handlers)
@@ -296,10 +299,10 @@ def manager():
             result = db.delete_data('issue_list', issueId)
             db.close_connection()
             return jsonify({'msg': result})
-            
+
         else:
             return jsonify({'msg': '非法操作！未知的操作类型'})
-    
+
     else:
         title = "管理中心"
         return render_template('manager.html', title=title)
@@ -337,10 +340,12 @@ def cloud_private():
     files_list = []
     for file in files:
         file_name = file
+        if file_name == current_user.uid + '_config.toml':
+            continue
         file_size = get_file_size(directory + file)
         file_ctime = os.path.getctime(directory + file)
         files_list.append({"name": file_name, "size": file_size, "ctime": file_ctime})
-    
+
     def get_total_directory_size(directory):
         total_size = 0
         for dirpath, dirnames, filenames in os.walk(directory):
@@ -349,7 +354,7 @@ def cloud_private():
                 if os.path.isfile(fp):
                     total_size += os.path.getsize(fp)
         return total_size / 1024 / 1024 / 1024
-    
+
     disk_info = {
         "max_size" : 1,
         "use_size" : get_total_directory_size(directory),
@@ -365,13 +370,23 @@ def upload_file():
     if file:
         directory = './data/private_disk/' + current_user.uid + '/'
         os.makedirs(directory, exist_ok=True)
+        if not os.path.exists(directory + f'{current_user.uid}_config.toml'):
+            init_user_disk(current_user.uid)
         filename = file.filename
         file.save(os.path.join(directory, filename))
+        user_disk_usage_add(current_user.uid, get_file_size_int(directory + filename))
         return jsonify("upload is ok")
     else:
         return 'Something went wrong', 400
 
-    
+
+@app.route('/cloud_private/get_use_percentage')
+@login_required
+def get_use_percentage():
+    file = './data/private_disk/' + current_user.uid + f'/{current_user.uid}_config.toml'
+    return jsonify(toml.load(file))
+
+
 # 私人盘下载文件 api
 @app.route('/cloud_private/download/<filename>')
 @login_required
@@ -392,7 +407,8 @@ def delete_file(filename):
         try:
             file_path = os.path.join(directory, filename)
             if os.path.exists(file_path):
-                os.remove(file_path) 
+                user_disk_usage_subtract(current_user.uid, get_file_size_int(directory + f'/{filename}'))
+                os.remove(file_path)
                 return 'File deleted successfully'
             else:
                 return 'File not found'

@@ -1,8 +1,9 @@
-import os, time, uuid
+import os, time, uuid, toml
+
 from loguru import logger
 from flask import *
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-from flask_login.utils import user_logged_in 
+from flask_login.utils import user_logged_in
 
 LOG_PATH = './log/'
 if not os.path.exists(LOG_PATH):
@@ -46,3 +47,34 @@ def get_file_size(file_path):
         unit_index += 1
 
     return f"{file_size:.2f} {units[unit_index]}"
+
+
+def get_file_size_int(file_path):
+    return os.path.getsize(file_path)
+
+
+def init_user_disk(uid):
+    user_disk = {
+        "disk_usage": 0,
+        "disk-max": 1073744792
+    }
+    user_disk_path = './data/private_disk/' + uid + '/' + uid + '_config.toml'
+    if not os.path.exists(user_disk_path):
+        with open(user_disk_path, 'w') as f:
+            toml.dump(user_disk, f)
+
+
+def user_disk_usage_add(uid, size):
+    path = './data/private_disk/' + uid + '/' + uid + '_config.toml'
+    config = toml.load(path)
+    config['disk_usage'] += size
+    with open(path, 'w') as f:
+        toml.dump(config, f)
+
+
+def user_disk_usage_subtract(uid, size):
+    path = './data/private_disk/' + uid + '/' + uid + '_config.toml'
+    config = toml.load(path)
+    config['disk_usage'] -= size
+    with open(path, 'w') as f:
+        toml.dump(config, f)
