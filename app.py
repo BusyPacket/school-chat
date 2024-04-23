@@ -417,6 +417,43 @@ def delete_file(filename):
     else:
         return 'No filename provided'
 
+# 笔记页面
+@app.route('/note', methods = ['GET'])
+@login_required
+def note():
+    title = "笔记"
+    return render_template('note.html', title=title)
+
+# 笔记 API
+@app.route('/note/<action>', methods=['GET', 'POST'])
+@login_required
+def note_action(action):
+    db = DBManager()
+    if action == 'list_note':
+        result = db.query_user_note_list(current_user.uid)
+
+    elif action == 'add_note':
+        note_name = request.form['note_name']
+        result = db.add_user_note(current_user.uid , note_name)
+    
+    elif action == 'query_note_data':
+        result = db.query_note_data('671f1c34-21ca-4d19-a55c-ac45a03312ae')
+
+    elif action == 'save_note':
+        result = db.save_user_note('671f1c34-21ca-4d19-a55c-ac45a03312ae', '阿巴阿巴')
+
+    elif action == 'rename_note':
+        result = db.rename_note('671f1c34-21ca-4d19-a55c-ac45a03312ae', '重命名测试')
+
+    elif action == 'rm_note':
+        result = db.rm_note('671f1c34-21ca-4d19-a55c-ac45a03312ae')
+
+    else:
+        result = "未知的笔记操作"
+
+    db.close_connection()
+    return jsonify({'msg': result})
+
 
 # 退出登录模块
 @app.route('/logout')

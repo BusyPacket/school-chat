@@ -24,11 +24,8 @@
         </div>
         <div class="main">
             <div class="box left" id="left_menu">
-                <button>新建笔记本</button>
-                <ul>
-                    <li><a href="#">Python</a></li>
-                    <li><a href="#">硬件</a></li>
-                </ul>
+                <button class="add_note" id="add_note">新建笔记本</button>
+                <ul id="note_list"></ul>
             </div>
             <div class="box right y-scroll">
                 <div class="note-menu">
@@ -36,8 +33,7 @@
                     <div class="button-area">
                         <button type="button">保存</button>
                         <button type="button">重命名</button>
-
-                        <button type="button">导出为txt</button>
+                        <button type="button">导出</button>
                         <button type="button">删除</button>
                     </div>
                 </div>
@@ -49,6 +45,7 @@
         </div>
         <script src="../static/js/utils.js"></script>
         <script src="../static/js/ajax.js"></script>
+        <script src="../static/js/note.js"></script>
         <script>
             // svg 加载
             fetchAndSetIcon("icon_note.svg", "icon_note", "");

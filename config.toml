@@ -20,10 +20,6 @@ channel_name = "竞赛"
 access_group = "competition"
 
 [[chat.channels]]
-namespace = "22network3"
-channel_name = "22网3"
-access_group = "everyone"
-[[chat.channels]]
 namespace = "dev"
 channel_name = "开发"
 access_group = "everyone"

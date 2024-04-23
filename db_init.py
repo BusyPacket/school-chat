@@ -22,4 +22,7 @@ if __name__ == '__main__':
     # 创建 issue_list 数据表
     db.create_table('issue_list', ['id INTEGER PRIMARY KEY', 'username TEXT', 'time INTEGER', 'issue TEXT'])
 
+    # 创建 note_list 数据表
+    db.create_table('note_list', ['user_uuid TEXT', 'note_id TEXT', 'note_name TEXT', 'last_save_time INTEGER', 'data TEXT'])
+    
     db.close_connection()

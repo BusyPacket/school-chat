@@ -2,9 +2,21 @@
 
 -   笔记页面
     -   前端点击保存提交，后端检查长度，不得大于 2GB
-    -   数据表设计：id user_id note
-    -   每个一行代表这个用户的一个笔记本
-    -   每个笔记本的保存按钮是分开的，在前端讲清楚
 -   网盘后端的配额限制
 -   展示更新日志，md 格式转 html
--   课表，作息表，带上班级参数
+
+    note_list_json:
+    note_json:
+    {
+    note_name
+    last_save_time
+    data;
+    }
+    api:
+    list_note
+    add_note
+    save_note
+    rm_note
+    rename_note
+    export_note
+    query_note_data

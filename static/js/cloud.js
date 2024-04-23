@@ -3,7 +3,6 @@ const searchTag = document.getElementsByName("resource-radio");
 const resourceList = document.getElementById("resource-box");
 function fetchTag(value) {
     const formData = new FormData();
-    // formData.append("form_type", "switchTag");
     formData.append("type", value);
     fetch("/cloud_resource", {
         method: "POST",
