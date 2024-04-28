@@ -1,15 +1,17 @@
 let show_note_id = null;
-
+let note_id_list = [];
 function fetchNoteList() {
     fetch("/note/list_note")
         .then((response) => response.json())
         .then((data) => {
             const noteList = document.getElementById("note_list");
             noteList.innerHTML = "";
+            note_id_list = [];
             for (let noteBook of data["msg"]) {
                 const li = document.createElement("li");
                 const button = document.createElement("button");
                 button.textContent = noteBook[0];
+                note_id_list.push(noteBook[1]);
                 button.addEventListener("click", function () {
                     const note_name = document.getElementById("note_name_show");
                     note_name.textContent = noteBook[0];
@@ -109,6 +111,10 @@ saveNoteButton.addEventListener("click", function () {
 function saveNote() {
     const formData = new FormData();
     const noteData = document.getElementById("note_data");
+    const result = note_id_list.indexOf(show_note_id);
+    if (result === -1) {
+        return false;
+    }
     formData.append("note_id", show_note_id);
     formData.append("note_data", noteData.value);
     fetch("/note/save_note", {
@@ -145,6 +151,8 @@ renameNoteButton.addEventListener("click", function () {
         .then((data) => {
             if (data["msg"]) {
                 fetchNoteList();
+                const note_name = document.getElementById("note_name_show");
+                note_name.textContent = newNoteName;
             } else {
                 alert("该笔记本不存在，重命名失败！");
             }
