@@ -175,7 +175,7 @@ function add_msg_entity(message) {
         // 最右边的下载
         let a = document.createElement("a");
         a.href = "../static/chat_tmp/file/" + msg.data; // 地址
-        a.download = msg.o_file_name; // 下载下来的新文件名
+        a.download = msg.o_file_name; // 下载下来的新文件名，但是大概率会被浏览器安全策略屏蔽
         let a_svg = document.createElement("img");
         a_svg.classList.add("a_svg");
         a_svg.src = "../static/svg/icon_download.svg";

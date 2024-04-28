@@ -1,6 +1,9 @@
 // 资源站tag切换
 const searchTag = document.getElementsByName("resource-radio");
 const resourceList = document.getElementById("resource-box");
+let fileNameList = [];
+let percentage = 0;
+
 function fetchTag(value) {
     const formData = new FormData();
     formData.append("type", value);
@@ -69,7 +72,7 @@ function reloadFileList() {
             fileList.innerHTML = "";
             const max_size = data["max_size"];
             const use_size = data["use_size"];
-            let percentage = use_size / max_size;
+            percentage = use_size / max_size;
             Math.round(percentage * 100) / 100;
             percentage = percentage.toFixed(2);
             const percentageE = document.getElementById("use-percentage");
@@ -82,7 +85,7 @@ function reloadFileList() {
             const showNotuse = document.getElementById("show-notuse-capacity");
             showUse.style.flex = use_size.toFixed(2) * 100;
             showNotuse.style.flex = max_size * 100;
-
+            fileNameList = [];
             if (data["files_list"].length == 0) {
                 const container = document.createElement("p");
                 container.textContent = "你在云端还没有文件，快上传一个试试吧";
@@ -100,10 +103,14 @@ function reloadFileList() {
                 const a_svg = document.createElement("img");
                 // 内容
                 title.textContent = "文件名称：" + item["name"];
+                fileNameList.push(item["name"]);
                 fileSize.textContent = "文件大小：" + item["size"];
                 uploadDate.textContent =
                     "上传日期：" + timestampToDate(item["ctime"]);
-                iconDownload.href = "/cloud_private/download/" + item["name"];
+                const url =
+                    "/cloud_private/download/" +
+                    encodeURIComponent(item["name"]);
+                iconDownload.href = url;
                 a_svg.src = "../static/svg/icon_download.svg";
                 iconDel.src = "../static/svg/icon_del.svg";
                 // class
@@ -120,10 +127,12 @@ function reloadFileList() {
                         "这个是一个不可恢复的操作，你真的要删除这个文件吗！"
                     );
                     if (userChoice) {
-                        fetch("/cloud_private/delete/" + item["name"], {
+                        const url =
+                            "/cloud_private/delete/" +
+                            encodeURIComponent(item["name"]);
+                        fetch(url, {
                             method: "GET",
                         }).then((data) => {
-                            // console.log(data);
                             reloadFileList();
                         });
                     }
@@ -165,15 +174,21 @@ function bindButtonToInputById(buttonId, inputId) {
     const button = document.getElementById(buttonId);
     const input = document.getElementById(inputId);
     button.addEventListener("click", function () {
-        input.click();
+        if (percentage >= 1) {
+            alert("网盘空间已满");
+        } else {
+            input.click();
+        }
     });
 }
+
 // 绑定按钮点击事件到对应的input元素
 bindButtonToInputById("uploadButton", "fileInput");
 
 document.getElementById("fileInput").addEventListener("change", function () {
     const file = this.files[0]; // 获取选择的文件对象
-    if (file) {
+    const result = fileNameList.indexOf(file.name);
+    if (file && result === -1) {
         const formData = new FormData();
         formData.append("file", file);
         fetch("/cloud_private/upload", {
@@ -182,10 +197,13 @@ document.getElementById("fileInput").addEventListener("change", function () {
         })
             .then((response) => response.json())
             .then((data) => {
-                alert("文件上传成功");
+                alert(data["msg"]);
                 reloadFileList();
             });
+    } else {
+        alert("文件名重复");
     }
+
     // 清空input元素的值
     this.value = "";
 });

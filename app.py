@@ -1,5 +1,4 @@
-import json
-import os
+import json, os, toml
 
 from model.utils import *
 from model.db_mgr import DBManager
@@ -7,13 +6,15 @@ from model.user_handle import check_login, register, change_username, change_pas
 from model.my_socket_io import MySocketio
 from model.config_editer import *
 from model.resource import station
+from model.cloud_disk import app_cloud_disk
+
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
 from pathlib import Path
-import toml
-
 
 app = Flask(__name__)
+app.register_blueprint(app_cloud_disk)
+
 app.config ['JSON_SORT_KEYS'] = False
 app.secret_key = 'your_secret_key_here'
 
@@ -179,12 +180,10 @@ def upload_static():
         # 获取并处理文件名
         o_filename = file.filename
         fileExtension = Path(o_filename)
-        timestamp = get_timestamp()
-        filename = make_file_name(fileExtension, timestamp)
+        filename = make_file_name(fileExtension)
 
         # 目录处理
         current_dir = os.path.dirname(os.path.abspath(__file__))  # 获取当前 Python 程序文件的目录
-        # parent_dir = os.path.dirname(current_dir)  # 获取当前目录的上一级目录
         if file_type == 'img':
             upload_folder = os.path.join(current_dir, 'static', 'chat_tmp', 'img')  # 设置相对路径
         elif file_type == 'file':
@@ -328,94 +327,6 @@ def cloud_resource():
         result = station.query_resource_type(request.form['type'])
         return jsonify({'msg': result})
 
-# 私人盘信息返回 api
-@app.route('/cloud_private_list', methods=['GET', 'POST'])
-@login_required
-def cloud_private():
-    # private_disk = PrivateDisk(current_user.uid)
-    # self.max_capacity = 1073741824 # 1GB
-    directory = './data/private_disk/' + current_user.uid + '/'
-    os.makedirs(directory, exist_ok=True)
-    files = os.listdir(directory)
-    files_list = []
-    for file in files:
-        file_name = file
-        if file_name == current_user.uid + '_config.toml':
-            continue
-        file_size = get_file_size(directory + file)
-        file_ctime = os.path.getctime(directory + file)
-        files_list.append({"name": file_name, "size": file_size, "ctime": file_ctime})
-
-    def get_total_directory_size(directory):
-        total_size = 0
-        for dirpath, dirnames, filenames in os.walk(directory):
-            for f in filenames:
-                fp = os.path.join(dirpath, f)
-                if os.path.isfile(fp):
-                    total_size += os.path.getsize(fp)
-        return total_size / 1024 / 1024 / 1024
-
-    disk_info = {
-        "max_size" : 1,
-        "use_size" : get_total_directory_size(directory),
-        "files_list" : files_list
-    }
-    return jsonify(disk_info)
-
-# 私人盘上传文件 api
-@app.route('/cloud_private/upload', methods=['POST'])
-@login_required
-def upload_file():
-    file = request.files['file']
-    if file:
-        directory = './data/private_disk/' + current_user.uid + '/'
-        os.makedirs(directory, exist_ok=True)
-        if not os.path.exists(directory + f'{current_user.uid}_config.toml'):
-            init_user_disk(current_user.uid)
-        filename = file.filename
-        file.save(os.path.join(directory, filename))
-        user_disk_usage_add(current_user.uid, get_file_size_int(directory + filename))
-        return jsonify("upload is ok")
-    else:
-        return 'Something went wrong', 400
-
-
-@app.route('/cloud_private/get_use_percentage')
-@login_required
-def get_use_percentage():
-    file = './data/private_disk/' + current_user.uid + f'/{current_user.uid}_config.toml'
-    return jsonify(toml.load(file))
-
-
-# 私人盘下载文件 api
-@app.route('/cloud_private/download/<filename>')
-@login_required
-def download_file(filename):
-    directory = './data/private_disk/' + current_user.uid
-    try:
-        return send_from_directory(directory, filename, as_attachment=True)
-    except FileNotFoundError:
-        abort(404)
-
-
-# 私人盘删除文件 api
-@app.route('/cloud_private/delete/<filename>')
-@login_required
-def delete_file(filename):
-    directory = './data/private_disk/' + current_user.uid
-    if filename:
-        try:
-            file_path = os.path.join(directory, filename)
-            if os.path.exists(file_path):
-                user_disk_usage_subtract(current_user.uid, get_file_size_int(directory + f'/{filename}'))
-                os.remove(file_path)
-                return 'File deleted successfully'
-            else:
-                return 'File not found'
-        except Exception as e:
-            return f'Error deleting file: {str(e)}'
-    else:
-        return 'No filename provided'
 
 # 笔记页面
 @app.route('/note', methods = ['GET'])
