@@ -11,7 +11,7 @@
         <div class="box nav">
             <div class="title">
                 <div class="icon_note"></div>
-                <h1>笔记本-<span id="cloud-mode-show"></span></h1>
+                <h1>笔记本-<span id="note_name_show"></span></h1>
             </div>
             <div class="area">
                 <a href="{{ url_for('index') }}">
@@ -29,17 +29,18 @@
             </div>
             <div class="box right y-scroll">
                 <div class="note-menu">
-                    <p>上一次保存：1分钟前</p>
+                    <p>上一次保存：<span id="last_save_time"></span></p>
                     <div class="button-area">
-                        <button type="button">保存</button>
-                        <button type="button">重命名</button>
-                        <button type="button">导出</button>
-                        <button type="button">删除</button>
+                        <button type="button" id="save_note">保存</button>
+                        <button type="button" id="rename_note">重命名</button>
+                        <button type="button" id="export_note">导出</button>
+                        <button type="button" id="rm_note">删除</button>
                     </div>
                 </div>
                 <textarea
                     class="note-content"
-                    placeholder="做点笔记吧"
+                    placeholder="请打开一个笔记本"
+                    id="note_data"
                 ></textarea>
             </div>
         </div>

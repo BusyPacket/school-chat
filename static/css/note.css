@@ -4,7 +4,6 @@
 button {
     background: transparent;
 }
-.left li a,
 .left button {
     width: 100%;
     display: block;
@@ -15,7 +14,6 @@ button {
     padding: 10px;
     text-align: center;
 }
-.left li a:hover,
 .left button:hover {
     background-color: #eee;
     box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),

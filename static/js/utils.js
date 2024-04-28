@@ -58,16 +58,18 @@ function timestampToTime(timestamp) {
 // 时间戳转 "2024-03-17 19:19:20" 类的长时间
 function timestampToDate(timestamp) {
     if (timestamp) {
-        var date = new Date(timestamp * 1000); // 参数需要毫秒数，所以这里将秒数乘于 1000
+        // 如果时间戳长度是10，那么就乘以1000转换为毫秒单位
+        if (timestamp.toString().length === 10) {
+            timestamp = timestamp * 1000;
+        }
+
+        var date = new Date(timestamp); // 参数需要毫秒数
         Y = date.getFullYear() + "-";
-        M =
-            (date.getMonth() + 1 < 10
-                ? "0" + (date.getMonth() + 1)
-                : date.getMonth() + 1) + "-";
-        D = date.getDate() + " ";
-        h = date.getHours() + ":";
-        m = date.getMinutes() + ":";
-        s = date.getSeconds();
+        M = (date.getMonth() + 1).toString().padStart(2, "0") + "-";
+        D = date.getDate().toString().padStart(2, "0") + " ";
+        h = date.getHours().toString().padStart(2, "0") + ":";
+        m = date.getMinutes().toString().padStart(2, "0") + ":";
+        s = date.getSeconds().toString().padStart(2, "0");
         date = Y + M + D + h + m + s;
         return date;
     } else {

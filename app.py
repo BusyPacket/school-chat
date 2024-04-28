@@ -434,19 +434,25 @@ def note_action(action):
 
     elif action == 'add_note':
         note_name = request.form['note_name']
-        result = db.add_user_note(current_user.uid , note_name)
+        result = db.add_user_note(current_user.uid , str(note_name))
     
     elif action == 'query_note_data':
-        result = db.query_note_data('671f1c34-21ca-4d19-a55c-ac45a03312ae')
+        note_id = request.form['note_id']
+        result = db.query_note_data(note_id)
 
     elif action == 'save_note':
-        result = db.save_user_note('671f1c34-21ca-4d19-a55c-ac45a03312ae', '阿巴阿巴')
+        note_id = request.form['note_id']
+        ntoe_data = request.form['note_data']
+        result = db.save_user_note(note_id, ntoe_data)
 
     elif action == 'rename_note':
-        result = db.rename_note('671f1c34-21ca-4d19-a55c-ac45a03312ae', '重命名测试')
+        note_id = request.form['note_id']
+        note_name = request.form['note_name']
+        result = db.rename_note(note_id, note_name)
 
     elif action == 'rm_note':
-        result = db.rm_note('671f1c34-21ca-4d19-a55c-ac45a03312ae')
+        note_id = request.form['note_id']
+        result = db.rm_note(note_id)
 
     else:
         result = "未知的笔记操作"

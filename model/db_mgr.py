@@ -99,15 +99,15 @@ class DBManager:
             return None
 
     def query_user_note_list(self, user_uuid):
-        sql = f"SELECT note_name FROM note_list WHERE user_uuid = ?"
+        sql = f"SELECT note_name,note_id FROM note_list WHERE user_uuid = ?"
         self.cursor.execute(sql, (user_uuid,))
         note_list = self.cursor.fetchall()
         return note_list
 
     def add_user_note(self, user_uuid, note_name):
         try:
-            sql = f"INSERT INTO note_list (user_uuid, note_id, note_name) VALUES(?, ?, ?)"
-            self.cursor.execute(sql, (user_uuid, str(uuid.uuid4()), note_name))
+            sql = f"INSERT INTO note_list (user_uuid, note_id, note_name, last_save_time) VALUES(?, ?, ?, ?)"
+            self.cursor.execute(sql, (user_uuid, str(uuid.uuid4()), note_name, get_timestamp()))
             self.conn.commit()
             return True
         except Exception as e:
@@ -121,11 +121,11 @@ class DBManager:
 
     def save_user_note(self, note_id, note_data):
         try:
-            sql = f"UPDATE note_list SET data=? WHERE note_id=?"
-            self.cursor.execute(sql, (note_data, note_id))
-            sql = f"UPDATE note_list SET last_save_time=? WHERE note_id=?"
-            self.cursor.execute(sql, (get_timestamp(), note_id))
+            sql = f"UPDATE note_list SET data=?, last_save_time=? WHERE note_id=?"
+            self.cursor.execute(sql, (note_data, get_timestamp(), note_id))
             self.conn.commit()
+            if self.cursor.rowcount == 0:
+                return False
             return True
         except Exception as e:
             logger.info("Failed to update data:" + e)
@@ -136,6 +136,8 @@ class DBManager:
             sql = f"UPDATE note_list SET note_name=? WHERE note_id=?"
             self.cursor.execute(sql, (new_note_name, note_id))
             self.conn.commit()
+            if self.cursor.rowcount == 0:
+                return False
             return True
         except Exception as e:
             logger.info(f"note_id为 {note_id} 的笔记重命名失败: {e}")
@@ -148,7 +150,7 @@ class DBManager:
             self.conn.commit()
             return True
         else:
-            logger.info(f"note_id为 {note_id} 的笔记删除失败: {e}")
+            logger.info(f"note_id为 {note_id} 的笔记删除失败，在数据库中没有找到这条记录")
             return False
 
     def close_connection(self):
