@@ -11,7 +11,7 @@
         <div class="box nav">
             <div class="title">
                 <div class="icon_note"></div>
-                <h1>笔记本-<span id="note_name_show"></span></h1>
+                <h1>笔记本<span id="note_name_show"></span></h1>
             </div>
             <div class="area">
                 <a href="{{ url_for('index') }}">
@@ -41,6 +41,7 @@
                     class="note-content"
                     placeholder="请打开一个笔记本"
                     id="note_data"
+                    readonly
                 ></textarea>
             </div>
         </div>
@@ -48,14 +49,9 @@
         <script src="../static/js/ajax.js"></script>
         <script src="../static/js/note.js"></script>
         <script>
-            // svg 加载
             fetchAndSetIcon("icon_note.svg", "icon_note", "");
             fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
-            // fetchAndSetIcon("icon_reload.svg", "icon_reload", "");
-
-            // ajax 请求
-            // ajaxFormSubmit("/manager", "form-query-user", "query-user");
         </script>
     </body>
 </html>

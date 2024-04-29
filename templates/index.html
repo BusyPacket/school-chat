@@ -15,7 +15,7 @@
                     href="{{ url_for('personal_center') }}"
                     class="icon_person"
                 ></a>
-                <a href="{{ url_for('logout') }}" class="icon_exit"></a>
+                <a href="{{ url_for('logout') }}" class="icon_logout"></a>
             </div>
         </div>
         <div class="main">
@@ -63,7 +63,7 @@
 
             // svg
             fetchAndSetIcon("icon_person.svg", "icon_person", "个人");
-            fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
+            fetchAndSetIcon("icon_logout.svg", "icon_logout", "退出");
             fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
             fetchAndSetIcon("icon_note.svg", "icon_note", "");
             fetchAndSetIcon("icon_cloud.svg", "icon_cloud", "");

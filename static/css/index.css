@@ -93,7 +93,9 @@ body {
     height: 50px;
     fill: #515151;
 }
-
+.nav .icon_logout svg {
+    top: 8px;
+}
 /* 主体 */
 .main {
     width: inherit;
