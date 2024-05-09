@@ -34,6 +34,7 @@ def check_login(username, password):
 
 
 def register(username, password, password_again, state, admin):
+    username = username.strip() # 去除用户名前后的空格
     db = DBManager()
     if username == '' or password == '' or password_again == '':
         msg = "账号和密码是必填项"

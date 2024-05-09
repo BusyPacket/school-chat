@@ -156,6 +156,7 @@
                             name="issue"
                             placeholder="不超过100字"
                             required
+                            id="textarea"
                         ></textarea>
                         <button
                             type="submit"
@@ -210,12 +211,41 @@
                 "change_password_msg",
                 "change_password_msg"
             );
-            handleSubmit(
+            handleSubmit_issue(
                 "form_submit_work_order",
                 "/personal_center",
                 "submit_work_order_msg",
                 "submit_work_order_msg"
             );
+            async function handleSubmit_issue(
+                formId,
+                url,
+                targetElementId,
+                messageProperty
+            ) {
+                // 表单的id，url，返回消息容器的id，后端发来的消息的键叫什么
+                document
+                    .getElementById(formId)
+                    .addEventListener("submit", async function (event) {
+                        event.preventDefault();
+                        let formData = new FormData(this);
+                        fetch(url, {
+                            method: "POST",
+                            body: formData,
+                        })
+                            .then((response) => response.json())
+                            .then((data) => {
+                                const targetElement =
+                                    document.getElementById(targetElementId);
+                                targetElement.textContent =
+                                    data[messageProperty];
+                                const textarea =
+                                    document.getElementById("textarea");
+                                textarea.value = "";
+                            })
+                            .catch((error) => console.error("Error:", error));
+                    });
+            }
         </script>
         <script>
             // 移动端菜单栏状态切换
