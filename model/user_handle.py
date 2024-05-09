@@ -2,6 +2,9 @@ from .utils import *
 from .db_mgr import DBManager
 import hashlib
 
+def check_username(username):
+    username = username.strip() # 去除用户名前后的空格
+    return username
 
 def change_group(groupsList):
     string = ''
@@ -11,6 +14,7 @@ def change_group(groupsList):
 
 
 def check_login(username, password):
+    username = check_username(username)
     db = DBManager()
     if username == '' or password == '':
         msg = "账号和密码是必填项"
@@ -34,7 +38,7 @@ def check_login(username, password):
 
 
 def register(username, password, password_again, state, admin):
-    username = username.strip() # 去除用户名前后的空格
+    username = check_username(username)
     db = DBManager()
     if username == '' or password == '' or password_again == '':
         msg = "账号和密码是必填项"
@@ -59,6 +63,7 @@ def register(username, password, password_again, state, admin):
 
 
 def change_username(username, new_username):
+    new_username = check_username(new_username)
     if new_username == '':
         return "用户名不能为空"
     else:
