@@ -1,4 +1,6 @@
 from model.utils import *
+from urllib.parse import quote
+
 app_cloud_disk = Blueprint("app_cloud_disk", __name__)
 
 cloud_private_max_size = 1 # GB 单位
@@ -73,7 +75,13 @@ def upload_file():
 def download_file(filename):
     user_root_path = os.path.join('./data/private_disk/', current_user.uid)
     try:
-        return send_from_directory(user_root_path, filename, as_attachment=True)
+        encoded_filename = quote(filename)
+        file_path = os.path.join(user_root_path, filename)
+        return send_file(
+            file_path,
+            as_attachment=True,
+            download_name=encoded_filename
+        )
     except FileNotFoundError:
         abort(404)
 
