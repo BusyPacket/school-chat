@@ -1,8 +1,5 @@
-from flask import request, session
+from .utils import *
 from flask_socketio import Namespace, emit, send, disconnect
-from flask_login import current_user
-from model.utils import *
-
 import json
 
 
@@ -23,9 +20,9 @@ class HistoryMsg:
     def history_msg_add(self, message):
         
         self.history_messages.append(message)
-        # 只保留最近的30条消息
-        if len(self.history_messages) > 30:
-            self.history_messages = self.history_messages[-30:]
+        # 只保留最近的 50 条消息
+        if len(self.history_messages) > 50:
+            self.history_messages = self.history_messages[-50:]
 
 
 def text_msg(sender: str, send_time: str, data: str) -> str:
@@ -51,10 +48,13 @@ class MySocketio(Namespace):
         self.access_group = access_group
 
     def on_connect(self):
+        username = current_user.username
         if self.access_group not in current_user.groups:
             emit('join', 'no_permission')
+        elif not current_user.state:
+            emit('ban', f'系统：用户 {username} 已被封禁，警钟长鸣', broadcast=True)
+            emit('join', 'account_ban')
         else:
-            username = current_user.username
             if username not in self.history_msg.chat_online_list:
                 self.history_msg.chat_online_list.append(username)
                 emit('update_chat_online_list', self.history_msg.chat_online_list, broadcast=True)
@@ -72,18 +72,22 @@ class MySocketio(Namespace):
 
     def on_message(self, message):
         username = current_user.username
-        timestamp = get_timestamp()
-        msg = json.loads(message)
-        if msg['send_type'] == 'text':
-            data = text_msg(username, timestamp, msg['message'])
-        elif msg['send_type'] == 'code':
-            data = code_msg(username, timestamp, msg['message'])
-        elif msg['send_type'] == 'img':
-            data = img_msg(username, timestamp, msg['message'])
-        elif msg['send_type'] == 'file':
-            data = file_msg(username, timestamp, msg['message'], msg['o_file_name'])
+        if not current_user.state:
+            emit('ban', f'系统：用户 {username} 已被封禁，警钟长鸣', broadcast=True)
+            emit('join', 'account_ban')
         else:
-            logger.info(f'聊天系统：收到一条未知类型的消息')
-        logger.info(f'聊天系统：消息：' + data)
-        self.history_msg.history_msg_add(data)
-        emit('message', data, broadcast=True)
+            timestamp = get_timestamp()
+            msg = json.loads(message)
+            if msg['send_type'] == 'text':
+                data = text_msg(username, timestamp, msg['message'])
+            elif msg['send_type'] == 'code':
+                data = code_msg(username, timestamp, msg['message'])
+            elif msg['send_type'] == 'img':
+                data = img_msg(username, timestamp, msg['message'])
+            elif msg['send_type'] == 'file':
+                data = file_msg(username, timestamp, msg['message'], msg['o_file_name'])
+            else:
+                logger.info(f'聊天系统：收到一条未知类型的消息')
+            logger.info(f'聊天系统：消息：' + data)
+            self.history_msg.history_msg_add(data)
+            emit('message', data, broadcast=True)

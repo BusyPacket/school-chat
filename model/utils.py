@@ -3,7 +3,7 @@ import os, time, uuid, toml
 from loguru import logger
 from flask import *
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-from flask_login.utils import user_logged_in
+from functools import wraps
 
 LOG_PATH = './log/'
 if not os.path.exists(LOG_PATH):
@@ -21,11 +21,15 @@ class User(UserMixin):
         self.groups = groups
         self.uid = uid
 
-    def is_active(self):
-        return self.state == 1
-
-    def set_active(self, value):
-        self.state = 1 if value else 0
+# 账号封禁检查装饰器
+def state_check_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if current_user.state == 0:
+            logout_user()
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 # 文件名处理
 def make_file_name(fileExtension):
@@ -36,4 +40,3 @@ def make_file_name(fileExtension):
 # 获取时间戳
 def get_timestamp():
     return int(time.time())
-

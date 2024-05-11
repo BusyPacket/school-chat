@@ -114,17 +114,18 @@ def manager_editUser(editType, inputData, userId):
     db = DBManager()
     userinfo = db.query_user_data('userinfo', 'id', userId)
     if userinfo:
-        doIt = True
+        success = True
         if editType == 'username' and db.query_user_data('userinfo', 'username', inputData):
             msg = "用户名已存在"
-            doIt = False
+            success = False
         elif editType == 'password':
             inputData = hashlib.sha256(inputData.encode()).hexdigest()
+        # elif editType == 'state' and inputData == '0':    
         elif editType == 'admin':
             if inputData == '1':
                 if 'admins' in userinfo['groups']:
                     msg = "该用户本来就是管理员"
-                    doIt = False
+                    success = False
                 else:
                     userinfo['groups'].append('admins')
                     inputData = change_group(userinfo['groups'])
@@ -136,12 +137,12 @@ def manager_editUser(editType, inputData, userId):
                     editType = 'groups'       
                 else:
                     msg = "该用户本来就不是管理员"
-                    doIt = False
+                    success = False
             else:
                 msg = "请输入0或1"
-                doIt = False
+                success = False
 
-        if doIt:
+        if success:
             db.update_user_data('userinfo', 'id', userId, editType, inputData)
             msg = "修改成功"
     else:

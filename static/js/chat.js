@@ -20,8 +20,23 @@ class SocketIo {
                 sys_msg = "系统：你没有加入此频道的权限！";
                 add_system_msg_entity(sys_msg);
                 this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
+                const chat_online_list_container =
+                    document.getElementById("chat_online_list");
+                chat_online_list_container.innerHTML = "";
                 setTimeout(() => {
                     this.statusElement.innerHTML = "权限不足";
+                    this.statusElement.style.color = "red";
+                }, 500); // 1秒后再次设置状态
+            } else if (sys_msg === "account_ban") {
+                this.socket.disconnect();
+                sys_msg = "系统：该账号已被封禁！";
+                add_system_msg_entity(sys_msg);
+                this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
+                const chat_online_list_container =
+                    document.getElementById("chat_online_list");
+                chat_online_list_container.innerHTML = "";
+                setTimeout(() => {
+                    this.statusElement.innerHTML = "账号封禁中";
                     this.statusElement.style.color = "red";
                 }, 500); // 1秒后再次设置状态
             } else {
@@ -29,7 +44,9 @@ class SocketIo {
                 add_system_msg_entity(sys_msg);
             }
         });
-
+        this.socket.on("ban", function (sys_msg) {
+            add_system_msg_entity(sys_msg);
+        });
         this.socket.on("quit", function (sys_msg) {
             add_system_msg_entity(sys_msg);
         });

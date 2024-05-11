@@ -82,6 +82,7 @@ def default():
 # 首页模块
 @app.route('/index')
 @login_required
+@state_check_required
 def index():
     return render_template('index.html')
 
@@ -115,6 +116,7 @@ def login():
 # 个人中心模块
 @app.route('/personal_center', methods=['GET', 'POST'])
 @login_required
+@state_check_required
 def personal_center():
     if request.method == 'POST':
         form_type = request.form['form_type']
@@ -148,6 +150,7 @@ def personal_center():
 # 聊天部分
 @app.route('/api/get_channels', methods=['GET'])
 @login_required
+@state_check_required
 def get_channels():
     config = toml.load('config.toml')
     json_dict = {
@@ -158,6 +161,7 @@ def get_channels():
 
 @app.route('/chat')
 @login_required
+@state_check_required
 def chat():
     title = "聊天室"
     return render_template('chat.html', title=title)
@@ -165,6 +169,7 @@ def chat():
 
 @app.route('/upload_static', methods=['POST'])
 @login_required
+@state_check_required
 def upload_static():
     # 分类上传的静态资源
     if 'static_img' in request.files:
@@ -202,6 +207,7 @@ def upload_static():
 # 管理模块
 @app.route('/manager', methods=['GET', 'POST'])
 @login_required
+@state_check_required
 @check_access('admins')
 def manager():
     def delPassword(userinfo):
@@ -310,6 +316,7 @@ def manager():
 # 网盘模块
 @app.route('/cloud', methods=['GET', 'POST'])
 @login_required
+@state_check_required
 def cloud():
     if request.method == 'POST':
         form_type = request.form['form_type']
@@ -322,6 +329,7 @@ def cloud():
 # 资源站信息返回 api
 @app.route('/cloud_resource', methods=['GET', 'POST'])
 @login_required
+@state_check_required
 def cloud_resource():
     if request.method == 'POST':
         result = station.query_resource_type(request.form['type'])
@@ -331,6 +339,7 @@ def cloud_resource():
 # 笔记页面
 @app.route('/note', methods = ['GET'])
 @login_required
+@state_check_required
 def note():
     title = "笔记"
     return render_template('note.html', title=title)
@@ -338,6 +347,7 @@ def note():
 # 笔记 API
 @app.route('/note/<action>', methods=['GET', 'POST'])
 @login_required
+@state_check_required
 def note_action(action):
     db = DBManager()
     if action == 'list_note':

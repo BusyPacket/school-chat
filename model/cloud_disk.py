@@ -29,6 +29,7 @@ def total_use(path):
 # 私人盘信息返回 api
 @app_cloud_disk.route('/cloud_private_list', methods=['GET'])
 @login_required
+@state_check_required
 def cloud_private():
     user_root_path = os.path.join('./data/private_disk/', current_user.uid)
     os.makedirs(user_root_path, exist_ok=True)
@@ -53,6 +54,7 @@ def cloud_private():
 # 私人盘上传文件 api
 @app_cloud_disk.route('/cloud_private/upload', methods=['POST'])
 @login_required
+@state_check_required
 def upload_file():
     user_root_path = os.path.join('./data/private_disk/', current_user.uid)
     if total_use(user_root_path) >= cloud_private_max_size:
@@ -72,6 +74,7 @@ def upload_file():
 # 私人盘下载文件 api
 @app_cloud_disk.route('/cloud_private/download/<filename>')
 @login_required
+@state_check_required
 def download_file(filename):
     user_root_path = os.path.join('./data/private_disk/', current_user.uid)
     try:
@@ -89,6 +92,7 @@ def download_file(filename):
 # 私人盘删除文件 api
 @app_cloud_disk.route('/cloud_private/delete/<filename>')
 @login_required
+@state_check_required
 def delete_file(filename):
     file_path = os.path.join('./data/private_disk/', current_user.uid, filename)
     print(file_path)
