@@ -1,7 +1,7 @@
 [server]
 host = "127.0.0.1"
 port = 8080
-debug = "True" # 首字母要大写
+debug = true # 首字母不大写！不需要引号！
 
 [chat]
 # [[chat.channels]]
@@ -23,10 +23,12 @@ access_group = "competition"
 namespace = "dev"
 channel_name = "开发"
 access_group = "everyone"
+
 [[chat.channels]]
 namespace = "test"
 channel_name = "测试"
 access_group = "everyone"
+
 [[chat.channels]]
 namespace = "admin"
 channel_name = "管理员"

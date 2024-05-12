@@ -132,6 +132,7 @@
                                 document.getElementById("channel").innerText =
                                     channel.channel_name;
                                 join_channel(channel.namespace);
+                                document.getElementById("msg_in").value = "";
                             };
                             channels_list.appendChild(list_node);
                         });

@@ -120,7 +120,13 @@ def manager_editUser(editType, inputData, userId):
             success = False
         elif editType == 'password':
             inputData = hashlib.sha256(inputData.encode()).hexdigest()
-        # elif editType == 'state' and inputData == '0':    
+        elif editType == 'state':
+            if userinfo['username'] == 'root' and inputData == '0':
+                msg = "root 用户不能被禁用！"
+                success = False
+            elif str(userinfo['state']) == inputData:
+                msg = "该账户的状态没有改变"
+                success = False
         elif editType == 'admin':
             if inputData == '1':
                 if 'admins' in userinfo['groups']:

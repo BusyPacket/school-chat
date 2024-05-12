@@ -163,7 +163,8 @@ def get_channels():
 @login_required
 @state_check_required
 def chat():
-    title = "聊天室"
+    # title = "聊天室"
+    title = "."
     return render_template('chat.html', title=title)
 
 
@@ -390,6 +391,6 @@ def logout():
     return redirect(url_for('login'))
 
 
-# school_chat 启动！
+# 启动参数，从 config.toml 中获取
 if __name__ == "__main__":
     socketio.run(app, host = config['server']['host'], port = config['server']['port'], debug = config['server']['debug'], allow_unsafe_werkzeug=True)
