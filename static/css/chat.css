@@ -171,6 +171,7 @@
 .button_area {
     display: flex;
     justify-content: end;
+    position: relative;
 }
 .button_area svg {
     height: 40px;
@@ -218,4 +219,10 @@
 }
 .input_area::-webkit-scrollbar-corner {
     border-radius: 5px;
+}
+.input-num {
+    position: absolute;
+    left: 7px;
+    bottom: 13px;
+    color: grey;
 }

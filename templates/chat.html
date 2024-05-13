@@ -35,6 +35,7 @@
                 <div class="send_box box">
                     <textarea class="input_area" id="msg_in"></textarea>
                     <div class="button_area">
+                        <div id="input_num" class="input-num">1</div>
                         <button
                             id="send_text_mode_button"
                             type="button"
@@ -119,7 +120,7 @@
         <script>
             // 初始化
             window.onload = function () {
-                var channels_list = document.getElementById("channel_list");
+                const channels_list = document.getElementById("channel_list");
                 // 房间获取
                 fetch("/api/get_channels")
                     .then((response) => response.json())
@@ -141,12 +142,21 @@
                         console.log(error);
                     });
                 join_channel("public");
+                document.getElementById("channel").innerText = "公共";
             };
+            const maxInputCharNum = 2000;
+            const msg_in = document.getElementById("msg_in");
+            const inputCharNumE = document.getElementById("input_num");
+            inputCharNumE.textContent = "字数: 0/" + maxInputCharNum;
+            msg_in.addEventListener("input", function () {
+                inputCharNumE.textContent =
+                    "字数: " + this.value.length + "/" + maxInputCharNum;
 
-            let msg_in = document.getElementById("msg_in");
+                inputCharNumE.style.color =
+                    this.value.length > maxInputCharNum ? "red" : "grey";
+            });
+
             let my_socket = null;
-
-            document.getElementById("channel").innerText = "公共";
 
             function join_channel(channel) {
                 if (my_socket != null) {
@@ -161,24 +171,19 @@
 
             // 文字发送处理
             window.send = function () {
-                if (my_socket.socket.connected === false) {
+                // 消息不为空才会发送到后端
+                if (!my_socket.socket.connected || !msg_in.value.trim()) return;
+                if (msg_in.value.length > maxInputCharNum) {
+                    alert("字数超出限制");
                     return;
-                } else if (msg_in.value.length != 0 && msg_in.value != "\n") {
-                    // 消息不为空才会发送到后端
-                    console.log(msg_in.value);
-                    let send_type;
-                    if (send_text_mode) {
-                        send_type = "code";
-                    } else {
-                        send_type = "text";
-                    }
-                    const data = {
-                        send_type: send_type,
-                        message: msg_in.value,
-                    };
-                    my_socket.send(JSON.stringify(data));
-                    msg_in.value = ""; // 发送完就清空聊天窗口
                 }
+                const data = {
+                    send_type: send_text_mode ? "code" : "text",
+                    message: msg_in.value,
+                };
+                my_socket.send(JSON.stringify(data));
+                msg_in.value = ""; // 发送完就清空聊天窗口
+                inputCharNumE.textContent = `字数: 0/${maxInputCharNum}`;
             };
 
             // 图片发送处理

@@ -52,12 +52,16 @@ class SocketIo {
         });
 
         this.socket.on("update_chat_online_list", function (chat_online_list) {
-            let chat_online_list_container =
+            const chat_online_list_container =
                 document.getElementById("chat_online_list");
             chat_online_list_container.innerHTML = ""; // 清空在线用户列表
             chat_online_list.forEach(function (username) {
-                let li = document.createElement("li");
-                li.textContent = username;
+                const li = document.createElement("li");
+                li.textContent =
+                    username.length > 7
+                        ? username.slice(0, 7) + "..."
+                        : username;
+
                 chat_online_list_container.appendChild(li);
             });
         });
@@ -102,16 +106,22 @@ function add_msg_entity(message) {
     let sender = document.createElement("p");
     sender.classList.add("msg_sender");
 
+    let senderIp = document.createElement("span");
+    senderIp.classList.add("msg_send_time");
+
     let send_time = document.createElement("span");
     send_time.classList.add("msg_send_time");
 
-    // 填充发送者和发送时间
-    sender.innerHTML = msg.sender;
-    send_time.innerHTML = timestampToTime(msg.send_time);
+    // 填充发送者、发送者ip、发送时间
+    sender.textContent = msg.sender;
+    senderIp.textContent = "(" + msg.sender_ip + ")";
+    send_time.textContent = timestampToTime(msg.send_time);
 
     // 部署
-    container.appendChild(sender);
+    sender.appendChild(senderIp);
     sender.appendChild(send_time);
+
+    container.appendChild(sender);
 
     if (msg.data_type === "text") {
         let p = document.createElement("p");

@@ -6,6 +6,9 @@ def check_username(username):
     username = username.strip() # 去除用户名前后的空格
     return username
 
+def check_len_username(username):
+    return True if len(username) <= 15 else False
+
 def change_group(groupsList):
     string = ''
     for i in groupsList:
@@ -37,26 +40,52 @@ def check_login(username, password):
     return msg
 
 
+reg_ip_dict = {}
+
 def register(username, password, password_again, state, admin):
+    ip = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
+    now = get_timestamp()
+
+    # 检查IP地址是否被锁定
+    if ip in reg_ip_dict and 'lock_until' in reg_ip_dict[ip] and now < reg_ip_dict[ip]['lock_until']:
+        return "您的ip地址已被锁定"
+    
     username = check_username(username)
     db = DBManager()
     if username == '' or password == '' or password_again == '':
         msg = "账号和密码是必填项"
     elif password != password_again:
         msg = "输入密码不一致"
+    elif not check_len_username(username):
+        msg = "用户名最大15个字符"
     elif db.query_user_data('userinfo', 'username', username):
         msg = "用户名已存在"
-    else:
+    else:     
+        # 检查IP地址在过去10分钟内是否已经创建了5个账户
+        if ip in reg_ip_dict and 'timestamps' in reg_ip_dict[ip]:
+            reg_ip_dict[ip]['timestamps'] = [t for t in reg_ip_dict[ip]['timestamps'] if now - t < 600]
+            if len(reg_ip_dict[ip]['timestamps']) >= 5:
+                # 如果已经创建了5个账户，锁定IP地址30分钟
+                reg_ip_dict[ip]['lock_until'] = now + 1800
+                db.close_connection()
+                logger.warning(f"ip地址：{ip}因为短时间内尝试注册大量账户已被锁定")
+                return "您的ip地址已被锁定"
+        else:
+            reg_ip_dict[ip] = {'timestamps': []}
+
         sha256_password = hashlib.sha256(password.encode()).hexdigest()
         if admin == '1':
             db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone,admins', str(uuid.uuid4())))
         elif admin == '0':
             db.insert_data('userinfo', (username, sha256_password, state, '', 'everyone', str(uuid.uuid4())))
         else:
-            logger.info("在注册用户时遇到未知的admin类型")
-        
+            logger.warning("在注册用户时遇到未知的admin类型")
+
         msg = "注册成功！请点击返回"
         logger.info(f"用户{username}注册成功")
+
+        # 更新IP地址的创建账户操作
+        reg_ip_dict[ip]['timestamps'].append(now)
     
     db.close_connection()
     return msg
@@ -66,6 +95,8 @@ def change_username(username, new_username):
     new_username = check_username(new_username)
     if new_username == '':
         return "用户名不能为空"
+    elif username == 'root':
+        return "root用户不能改名"
     else:
         db = DBManager()
         if db.query_user_data('userinfo', 'username', new_username):

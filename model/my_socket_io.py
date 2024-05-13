@@ -6,6 +6,7 @@ import json
 class Message:
     def __init__(self, sender: str, send_time: str, data_type: int, data: str, o_file_name: str):
         self.sender: str = sender
+        self.sender_ip: str = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
         self.send_time: str = send_time
         self.data_type: int = data_type
         self.data: str = data
@@ -79,24 +80,26 @@ class MySocketio(Namespace):
 
     def on_message(self, message):
         if self.access_check(current_user):
-            username = current_user.username
-            timestamp = get_timestamp()
             msg = json.loads(message)
-            if msg['send_type'] == 'text':
-                data = text_msg(username, timestamp, msg['message'])
+            if len(msg["message"]) < 2000:
+                username = current_user.username
+                timestamp = get_timestamp()
                 
-            elif msg['send_type'] == 'code':
-                data = code_msg(username, timestamp, msg['message'])
+                if msg['send_type'] == 'text':
+                    data = text_msg(username, timestamp, msg["message"])
+                    
+                elif msg['send_type'] == 'code':
+                    data = code_msg(username, timestamp, msg["message"])
+                    
+                elif msg['send_type'] == 'img':
+                    data = img_msg(username, timestamp, msg["message"])
+                    
+                elif msg['send_type'] == 'file':
+                    data = file_msg(username, timestamp, msg["message"], msg["o_file_name"])
+                    
+                else:
+                    logger.warning(f'聊天系统：收到一条未知类型的消息')
                 
-            elif msg['send_type'] == 'img':
-                data = img_msg(username, timestamp, msg['message'])
-                
-            elif msg['send_type'] == 'file':
-                data = file_msg(username, timestamp, msg['message'], msg['o_file_name'])
-                
-            else:
-                logger.warning(f'聊天系统：收到一条未知类型的消息')
-                
-            logger.info(f'用户"{username}"发送{msg['send_type']}类型消息：{msg['message'].strip()}')
-            self.history_msg.history_msg_add(data)
-            emit('message', data, broadcast=True)
+                logger.info(f'IP地址为{json.loads(data)["sender_ip"]}的用户"{username}"发送{msg["send_type"]}类型消息：{msg["message"].strip()}')
+                self.history_msg.history_msg_add(data)
+                emit('message', data, broadcast=True)

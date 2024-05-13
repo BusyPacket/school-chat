@@ -15,3 +15,46 @@
 
 注意事项：
 程序运行的时候，通过 web 去更改设置，不要去手动改 config.toml，有可能出问题的，config.toml 只能程序关闭的时候去手动修改
+
+# nginx 代理配置
+
+```
+events {
+    worker_connections  1024;
+}
+
+http {
+    client_max_body_size 1024m;
+    server {
+        server_name 192.168.100.200;
+        listen 80;
+        listen [::]:80;
+
+        location / {
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header Host $host;
+            proxy_pass http://localhost:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+        }
+    }
+    server {
+        listen       7777 ssl;
+        server_name  192.168.100.200;
+        #root         /usr/share/nginx/html;
+        #rewrite ^/(.*)$ https://127.0.0.1:8080/$1 permanent;
+        ssl_certificate     "/etc/nginx/tls/web.crt";
+        ssl_certificate_key "/etc/nginx/tls/web.key";
+        location / {
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header Host $host;
+            proxy_pass http://localhost:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+        }
+    }
+}
+
+```

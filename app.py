@@ -249,11 +249,17 @@ def manager():
             return jsonify({'msg': result})
 
         elif form_type == 'remove-user':
-            userId = request.form['user-id']
             db = DBManager()
-            result = db.delete_data('userinfo', userId)
+            userinfo = db.query_user_data('userinfo', 'id', request.form['user-id'])
+            if userinfo:
+                if userinfo["username"] == "root":
+                    msg = "root用户不能被删除！"
+                else:
+                    msg = db.delete_data('userinfo', userinfo["id"])
+            else:
+                msg = "查无此人"
             db.close_connection()
-            return jsonify({'msg': result})
+            return jsonify({'msg': msg})
 
         elif form_type == 'edit-user':
             userId = request.form['user-id']

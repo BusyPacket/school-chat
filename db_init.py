@@ -18,6 +18,7 @@ if __name__ == '__main__':
         root_password = 'schoolchat'
         sha256_hash = hashlib.sha256(root_password.encode()).hexdigest()
         db.insert_data('userinfo', ('root', sha256_hash, 1, '', 'everyone,admins','0'))
+        print(f"成功创建root用户，密码：{root_password}")
 
     # 创建 issue_list 数据表
     db.create_table('issue_list', ['id INTEGER PRIMARY KEY', 'username TEXT', 'time INTEGER', 'issue TEXT'])
