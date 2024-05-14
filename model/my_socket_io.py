@@ -58,6 +58,21 @@ class MySocketio(Namespace):
             emit('join', 'no_permission')
             return False
 
+        elif not self.check_ip_range_socket():
+            emit('ban', f'系统：用户 {user.username} 试图伪造ip，请仔细甄别！', broadcast=True)
+            emit('join', 'account_ban')
+            return False
+        
+        return True
+
+    def check_ip_range_socket(self):
+        ip = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
+        ip_range = [str(i) for i in range(1, 10)]
+        ip_split = ip.split(".")
+        if ip_split[0] == "130" and ip_split[1] == "130" and ip_split[2] in ip_range:
+            num = int(ip_split[3])
+            if num < 101 or num > 140:
+                return False
         return True
 
     def on_connect(self):
@@ -81,7 +96,7 @@ class MySocketio(Namespace):
     def on_message(self, message):
         if self.access_check(current_user):
             msg = json.loads(message)
-            if len(msg["message"]) < 2000:
+            if len(msg["message"]) < 2005:
                 username = current_user.username
                 timestamp = get_timestamp()
                 

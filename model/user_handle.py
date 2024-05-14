@@ -45,10 +45,13 @@ reg_ip_dict = {}
 def register(username, password, password_again, state, admin):
     ip = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
     now = get_timestamp()
-
     # 检查IP地址是否被锁定
     if ip in reg_ip_dict and 'lock_until' in reg_ip_dict[ip] and now < reg_ip_dict[ip]['lock_until']:
         return "您的ip地址已被锁定"
+    
+    # 检查IP地址范围是否符合要求
+    if not check_ip_range(ip):
+        return "您的ip地址不符合要求"
     
     username = check_username(username)
     db = DBManager()
