@@ -103,14 +103,12 @@ menu_button.addEventListener("click", function () {
     menu_display = !menu_display;
     if (menu_display) {
         menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
-        left_menu.style.display = "block";
+        left_menu.style.display = "flex";
     } else {
         menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
         left_menu.style.display = "none";
     }
 });
-// 设置媒体查询条件
-const mediaQuery = window.matchMedia("(min-width: 900px)");
 
 function handleMediaQueryChange(e) {
     // 获取所有类名为'left'的div元素
@@ -120,7 +118,7 @@ function handleMediaQueryChange(e) {
     if (e.matches) {
         // 如果屏幕宽度大于768px，设置display为block
         divs.forEach((div) => {
-            div.style.display = "block";
+            div.style.display = "flex";
         });
     } else {
         // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
@@ -131,9 +129,9 @@ function handleMediaQueryChange(e) {
         });
     }
 }
-
-// 监听媒体查询状态变化
-mediaQuery.addEventListener("change", handleMediaQueryChange);
-
+// 设置媒体查询条件
+const mediaQuery = window.matchMedia("(min-width: 900px)");
 // 初始检查
 handleMediaQueryChange(mediaQuery);
+// 监听媒体查询状态变化
+mediaQuery.addEventListener("change", handleMediaQueryChange);

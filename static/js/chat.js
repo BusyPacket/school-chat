@@ -4,45 +4,36 @@ class SocketIo {
         this.url = "/chat/" + channel;
         this.socket = io.connect(this.url);
         this.statusElement = document.getElementById("websocket_status");
-
-        this.socket.on("connect", () => {
-            this.statusElement.innerHTML = "正常";
-            this.statusElement.style.color = "green";
-        });
+        this.onlineListElement = document.getElementById("chat_online_list");
+        this.scrollableElement = document.getElementById("msg_window");
+        this.socket.on("connect", () => {});
         this.socket.on("disconnect", () => {
             this.statusElement.innerHTML = "断开连接";
             this.statusElement.style.color = "red";
         });
 
         this.socket.on("join", (sys_msg) => {
+            const socketError = (msg) => {
+                this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
+                this.socket.disconnect();
+                this.onlineListElement.innerHTML = "";
+                this.statusElement.style.color = "red";
+                this.statusElement.innerHTML = msg;
+                sys_msg = "系统：" + msg + "！";
+            };
+
             if (sys_msg === "no_permission") {
-                this.socket.disconnect();
-                sys_msg = "系统：你没有加入此频道的权限！";
-                add_system_msg_entity(sys_msg);
-                this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
-                const chat_online_list_container =
-                    document.getElementById("chat_online_list");
-                chat_online_list_container.innerHTML = "";
-                setTimeout(() => {
-                    this.statusElement.innerHTML = "权限不足";
-                    this.statusElement.style.color = "red";
-                }, 500); // 1秒后再次设置状态
+                socketError("权限不足");
             } else if (sys_msg === "account_ban") {
-                this.socket.disconnect();
-                sys_msg = "系统：该账号已被封禁！";
-                add_system_msg_entity(sys_msg);
-                this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
-                const chat_online_list_container =
-                    document.getElementById("chat_online_list");
-                chat_online_list_container.innerHTML = "";
-                setTimeout(() => {
-                    this.statusElement.innerHTML = "账号封禁中";
-                    this.statusElement.style.color = "red";
-                }, 500); // 1秒后再次设置状态
+                socketError("账号封禁中");
+            } else if (sys_msg === "invalid_ip") {
+                socketError("非法ip");
             } else {
                 this.socket.io.opts.transports = ["polling", "websocket"]; // 启用重新连接
-                add_system_msg_entity(sys_msg);
+                this.statusElement.innerHTML = "正常";
+                this.statusElement.style.color = "green";
             }
+            add_system_msg_entity(sys_msg);
         });
         this.socket.on("ban", function (sys_msg) {
             add_system_msg_entity(sys_msg);
@@ -51,35 +42,26 @@ class SocketIo {
             add_system_msg_entity(sys_msg);
         });
 
-        this.socket.on("update_chat_online_list", function (chat_online_list) {
-            const chat_online_list_container =
-                document.getElementById("chat_online_list");
-            chat_online_list_container.innerHTML = ""; // 清空在线用户列表
-            chat_online_list.forEach(function (username) {
+        this.socket.on("update_chat_online_list", (chat_online_list) => {
+            this.onlineListElement.innerHTML = "";
+            for (const username of chat_online_list) {
                 const li = document.createElement("li");
                 li.textContent =
                     username.length > 7
-                        ? username.slice(0, 7) + "..."
+                        ? username.slice(0, 6) + "..."
                         : username;
-
-                chat_online_list_container.appendChild(li);
-            });
+                this.onlineListElement.appendChild(li);
+            }
         });
 
         // 历史消息处理
-        this.socket.on("history_messages", function (history_messages) {
-            history_messages.forEach(function (message) {
-                add_msg_entity(message);
-            });
-            add_system_msg_entity("系统：以上是历史消息");
-
-            // 滚动到最底部
-            function toEnd() {
-                let scrollableElement = document.getElementById("msg_window");
-                scrollableElement.scrollTop = scrollableElement.scrollHeight;
+        this.socket.on("history_messages", (history_messages) => {
+            for (const msg of history_messages) {
+                add_msg_entity(msg);
             }
-
-            toEnd();
+            add_system_msg_entity("系统：以上是历史消息");
+            this.scrollableElement.scrollTop =
+                this.scrollableElement.scrollHeight; // 滚动到最底部
         });
 
         // 消息接收处理

@@ -60,7 +60,7 @@ class MySocketio(Namespace):
 
         elif not self.check_ip_range_socket():
             emit('ban', f'系统：用户 {user.username} 试图伪造ip，请仔细甄别！', broadcast=True)
-            emit('join', 'account_ban')
+            emit('join', 'invalid_ip')
             return False
         
         return True

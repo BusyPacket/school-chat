@@ -29,6 +29,9 @@
                 <ul id="chat_online_list"></ul>
                 <h3 class="left_title">频道列表</h3>
                 <ul class="channel_list" id="channel_list"></ul>
+                <button class="to-buttom" type="button" onclick="toButtom()">
+                    回到底部
+                </button>
             </div>
             <div class="box right">
                 <div class="msg_window" id="msg_window"></div>
@@ -40,6 +43,7 @@
                             id="send_text_mode_button"
                             type="button"
                             class="icon_code"
+                            title="代码块模式开关"
                         ></button>
                         <input
                             type="file"
@@ -49,13 +53,18 @@
                         <button
                             id="uploadFileButton"
                             class="icon_file"
+                            title="发送文件"
                         ></button>
                         <input
                             type="file"
                             id="imageInput"
                             style="display: none"
                         />
-                        <button id="uploadImgButton" class="icon_img"></button>
+                        <button
+                            id="uploadImgButton"
+                            class="icon_img"
+                            title="发送图片"
+                        ></button>
                         <button
                             class="send_button"
                             id="send_button"
@@ -143,6 +152,10 @@
                     });
                 join_channel("public");
                 document.getElementById("channel").innerText = "公共";
+            };
+            window.toButtom = function () {
+                const msg_window = document.getElementById("msg_window");
+                msg_window.scrollTop = msg_window.scrollHeight; // 滚动到最底部
             };
             const maxInputCharNum = 2000;
             const msg_in = document.getElementById("msg_in");
