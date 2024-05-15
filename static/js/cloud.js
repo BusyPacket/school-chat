@@ -7,7 +7,7 @@ let percentage = 0;
 function fetchTag(value) {
     const formData = new FormData();
     formData.append("type", value);
-    fetch("/cloud_resource", {
+    fetch("/resource_list", {
         method: "POST",
         body: formData,
     })
@@ -31,8 +31,7 @@ function fetchTag(value) {
                 size.textContent = item["size"];
                 img.classList.add("vimg");
                 title.appendChild(size);
-                a.href = item["path"];
-                a.download = item["name"];
+                a.href = "/resource_download/" + item["name"];
                 const a_svg = document.createElement("img");
                 a_svg.classList.add("a_svg");
                 a_svg.src = "../static/svg/icon_download.svg";

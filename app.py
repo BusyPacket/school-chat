@@ -5,8 +5,8 @@ from model.db_mgr import DBManager
 from model.user_handle import check_login, register, change_username, change_password, submit_work_order, manager_editUser
 from model.my_socket_io import MySocketio
 from model.config_editer import *
-from model.resource import station
 
+from model.resource import app_resource
 from model.cloud_disk import app_cloud_disk
 from model.update_page import app_update_page, make_update_html
 
@@ -17,6 +17,7 @@ from pathlib import Path
 app = Flask(__name__)
 app.register_blueprint(app_cloud_disk)
 app.register_blueprint(app_update_page)
+app.register_blueprint(app_resource)
 
 app.config ['JSON_SORT_KEYS'] = False
 app.secret_key = 'your_secret_key_here'
@@ -162,7 +163,7 @@ def get_channels():
     return jsonify(json_dict)
 
 
-@app.route('/chat')
+@app.route('/chat', methods=['GET'])
 @login_required
 @state_check_required
 def chat():
@@ -324,26 +325,12 @@ def manager():
 
 
 # 网盘模块
-@app.route('/cloud', methods=['GET', 'POST'])
+@app.route('/cloud', methods=['GET'])
 @login_required
 @state_check_required
 def cloud():
-    if request.method == 'POST':
-        form_type = request.form['form_type']
-        if form_type == "":
-            pass
-    else:
-        title = "网盘"
-        return render_template('cloud.html', title=title)
-
-# 资源站信息返回 api
-@app.route('/cloud_resource', methods=['GET', 'POST'])
-@login_required
-@state_check_required
-def cloud_resource():
-    if request.method == 'POST':
-        result = station.query_resource_type(request.form['type'])
-        return jsonify({'msg': result})
+    title = "网盘"
+    return render_template('cloud.html', title=title)
 
 
 # 笔记页面

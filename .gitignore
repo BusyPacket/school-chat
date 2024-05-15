@@ -1,8 +1,7 @@
-venv/
 __pycache__/
-data/
 model/__pycache__/
 static/chat_tmp/
-static/resource/
-log/
 templates/update.html
+venv/
+data/
+log/
