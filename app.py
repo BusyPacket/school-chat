@@ -6,7 +6,9 @@ from model.user_handle import check_login, register, change_username, change_pas
 from model.my_socket_io import MySocketio
 from model.config_editer import *
 from model.resource import station
+
 from model.cloud_disk import app_cloud_disk
+from model.update_page import app_update_page, make_update_html
 
 from flask_socketio import SocketIO
 from werkzeug.utils import secure_filename
@@ -14,6 +16,7 @@ from pathlib import Path
 
 app = Flask(__name__)
 app.register_blueprint(app_cloud_disk)
+app.register_blueprint(app_update_page)
 
 app.config ['JSON_SORT_KEYS'] = False
 app.secret_key = 'your_secret_key_here'
@@ -399,4 +402,5 @@ def logout():
 
 # 启动参数，从 config.toml 中获取
 if __name__ == "__main__":
+    make_update_html()
     socketio.run(app, host = config['server']['host'], port = config['server']['port'], debug = config['server']['debug'], allow_unsafe_werkzeug=True)

@@ -83,9 +83,6 @@ body {
 .nav .side {
     min-width: 115px;
 }
-.nav .side a {
-    font-size: 20px;
-}
 .nav .side svg {
     position: relative;
     top: 5px;
@@ -95,6 +92,9 @@ body {
 }
 .nav .icon_logout svg {
     top: 8px;
+}
+.nav .update {
+    color: #515151;
 }
 /* 主体 */
 .main {
