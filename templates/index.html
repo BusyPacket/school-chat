@@ -13,28 +13,25 @@
             </div>
             <div class="item date"><span id="date"></span></div>
             <div class="item side">
-                <a
-                    href="{{ url_for('personal_center') }}"
-                    class="icon_person"
-                ></a>
-                <a href="{{ url_for('logout') }}" class="icon_logout"></a>
+                <a href="/personal_center" class="icon_person"></a>
+                <a href="/logout" class="icon_logout"></a>
             </div>
         </div>
         <div class="main">
             <img src="../static/img/hello.png" />
             <div class="container">
                 <div class="card">
-                    <a href="{{ url_for('chat') }}" class="title">聊天</a>
+                    <a href="/chat" class="title">聊天</a>
                     <p class="tips">来说悄悄话</p>
                     <div class="icon_chat"></div>
                 </div>
                 <div class="card">
-                    <a href="{{ url_for('note') }}" class="title">笔记</a>
+                    <a href="/note" class="title">笔记</a>
                     <p class="tips">好记性不如写赛博笔记</p>
                     <div class="icon_note"></div>
                 </div>
                 <div class="card">
-                    <a href="{{ url_for('cloud') }}" class="title">网盘</a>
+                    <a href="/cloud" class="title">网盘</a>
                     <p class="tips">再忙也别忘了保存</p>
                     <div class="icon_cloud"></div>
                 </div>

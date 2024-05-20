@@ -1,6 +1,5 @@
 // 获取用户信息
-
-var userInfo = {};
+let userInfo = {};
 async function getUserInfo() {
     try {
         const response = await fetch("/get_userinfo");
@@ -96,37 +95,41 @@ function handleUserInfo(userInfo) {
 }
 
 // 侧边栏响应式
-var menu_display = false;
+let menu_display = false;
 const left_menu = document.getElementById("left_menu");
 const menu_button = document.getElementById("menu_display_button");
-menu_button.addEventListener("click", function () {
-    menu_display = !menu_display;
-    if (menu_display) {
-        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
-        left_menu.style.display = "flex";
-    } else {
-        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
-        left_menu.style.display = "none";
-    }
-});
+if (menu_button) {
+    menu_button.addEventListener("click", function () {
+        menu_display = !menu_display;
+        if (menu_display) {
+            menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+            left_menu.style.display = "flex";
+        } else {
+            menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+            left_menu.style.display = "none";
+        }
+    });
+}
 
 function handleMediaQueryChange(e) {
-    // 获取所有类名为'left'的div元素
-    const divs = document.querySelectorAll(".left");
+    if (menu_button) {
+        // 获取所有类名为'left'的div元素
+        const divs = document.querySelectorAll(".left");
 
-    // 根据媒体查询结果设置display属性
-    if (e.matches) {
-        // 如果屏幕宽度大于768px，设置display为block
-        divs.forEach((div) => {
-            div.style.display = "flex";
-        });
-    } else {
-        // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
-        divs.forEach((div) => {
-            div.style.display = "none"; // 或者保持原有样式
-            menu_display = false;
-            menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
-        });
+        // 根据媒体查询结果设置display属性
+        if (e.matches) {
+            // 如果屏幕宽度大于768px，设置display为block
+            divs.forEach((div) => {
+                div.style.display = "flex";
+            });
+        } else {
+            // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
+            divs.forEach((div) => {
+                div.style.display = "none"; // 或者保持原有样式
+                menu_display = false;
+                menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
+            });
+        }
     }
 }
 // 设置媒体查询条件
@@ -135,3 +138,54 @@ const mediaQuery = window.matchMedia("(min-width: 900px)");
 handleMediaQueryChange(mediaQuery);
 // 监听媒体查询状态变化
 mediaQuery.addEventListener("change", handleMediaQueryChange);
+
+// 表单提交
+function displayDataAtFormTop(formId, data) {
+    data = handleUserInfo(data);
+    const form = document.getElementById(formId);
+    const tips = form.querySelector("p");
+    function show(data, tips) {
+        Object.entries(data).forEach(([key, value]) => {
+            const p = document.createElement("p");
+            p.textContent = `${key}: ${value}`;
+            tips.appendChild(p);
+            p.style.color = "red";
+        });
+    }
+    if (tips) {
+        tips.innerHTML = "";
+        show(data, tips);
+    } else {
+        const tips = document.createElement("p");
+        show(data, tips);
+        form.insertBefore(tips, form.firstChild);
+    }
+}
+
+function formSubmit(url, formId, formType, callback = null) {
+    // url，例如 /index
+    // formId，表单的id
+    // formType，表单传输的内容
+    // callback，回调函数，可选
+    document
+        .getElementById(formId)
+        .addEventListener("submit", function (event) {
+            event.preventDefault();
+            const formData = new FormData(this);
+            formData.append("form_type", formType);
+            fetch(url, {
+                method: "POST",
+                body: formData,
+            })
+                .then((response) => response.json())
+                .then((data) => {
+                    displayDataAtFormTop(formId, data);
+                    if (callback) {
+                        callback(data);
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error:", error);
+                });
+        });
+}

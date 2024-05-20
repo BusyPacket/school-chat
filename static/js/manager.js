@@ -26,12 +26,14 @@ modifyUserRadioElements.forEach((radio) => {
 
 // 查询table
 function TableEventListener(
+    url,
     formType,
     tableId,
     tablePageEle,
     buttonUp,
     buttonDn
 ) {
+    this.url = url;
     this.formType = formType;
     this.tableId = tableId;
     this.tablePage = 1;
@@ -73,7 +75,7 @@ function TableEventListener(
         formData.append("form_type", this.formType);
         formData.append("start", this.queryStart);
         formData.append("length", this.queryStep);
-        fetch("/manager", {
+        fetch(url, {
             method: "POST",
             body: formData,
         })
@@ -118,6 +120,7 @@ function TableEventListener(
 }
 
 const userTableListener = new TableEventListener(
+    "/manager/user",
     "queryUserTable",
     "user-list",
     "user-list-page",
@@ -127,6 +130,7 @@ const userTableListener = new TableEventListener(
 userTableListener.addEventListeners();
 
 const channelTableListener = new TableEventListener(
+    "/manager/channel",
     "queryChannelTable",
     "channel-table",
     "channel-page",
@@ -136,6 +140,7 @@ const channelTableListener = new TableEventListener(
 channelTableListener.addEventListeners();
 
 const issueTableListener = new TableEventListener(
+    "/manager/issue",
     "queryIssueTable",
     "issue-table",
     "issue-page",

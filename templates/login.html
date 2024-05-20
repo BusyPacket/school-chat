@@ -101,7 +101,6 @@
                 </form>
             </div>
         </div>
-        <script src="../static/js/ajax.js"></script>
         <script>
             // 表单动画
             document
@@ -123,14 +122,31 @@
                 div2.style.left = parseInt(div2.style.left) + offset + "px";
             }
 
-            // ajax
-            handleSubmit("form_login", "/login", "login_msg", "login_msg");
-            handleSubmit(
-                "form_register",
-                "/login",
-                "register_msg",
-                "register_msg"
-            );
+            function handleSubmit(formId, targetElementId, messageProperty) {
+                // 表单的id，返回消息容器的id，后端发来的消息的键叫什么
+                document
+                    .getElementById(formId)
+                    .addEventListener("submit", function (event) {
+                        event.preventDefault();
+                        const formData = new FormData(this);
+                        fetch("login/handle", {
+                            method: "POST",
+                            body: formData,
+                        })
+                            .then((response) => response.json())
+                            .then((data) => {
+                                document.getElementById(
+                                    targetElementId
+                                ).textContent = data[messageProperty];
+                                if (data[messageProperty] === "success") {
+                                    window.location.href = "/index";
+                                }
+                            })
+                            .catch((error) => console.error("Error:", error));
+                    });
+            }
+            handleSubmit("form_login", "login_msg", "login_msg");
+            handleSubmit("form_register", "register_msg", "register_msg");
         </script>
     </body>
 </html>

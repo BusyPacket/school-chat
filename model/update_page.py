@@ -1,5 +1,9 @@
-from model.utils import *
+from flask import Blueprint, render_template
+from flask_login import login_required
+
+from model.log import logger
 from markdown import markdown
+from model.decorator import state_check_required
 
 app_update_page = Blueprint("app_update_page", __name__)
 
@@ -15,6 +19,8 @@ def make_update_html():
     with open('templates/update.html', 'w', encoding='utf-8') as file:
         file.write(html)
     logger.info(f"更新日志 templates/update.html 已自动生成")
+
+make_update_html()
 
 @app_update_page.route('/update_page', methods=['GET'])
 @login_required

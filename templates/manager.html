@@ -17,7 +17,7 @@
                 <div class="icon_set"></div>
                 <h1>管理</h1>
             </div>
-            <a href="{{ url_for('index') }}">
+            <a href="/index">
                 <div class="icon_exit"></div>
             </a>
         </div>
@@ -31,7 +31,14 @@
                 <div class="container">
                     <h1 id="user-manager">用户管理</h1>
                     <div class="container show-userinfo">
-                        <h2>查看用户信息</h2>
+                        <h2>
+                            查看用户信息<a
+                                class="refresh"
+                                onclick="userTableListener.queryTable()"
+                                >刷新</a
+                            >
+                        </h2>
+
                         <table id="user-list"></table>
                         <div class="pg-swap">
                             <button id="queryUserTable-dn">&lt;</button>
@@ -211,7 +218,13 @@
                 <div class="container">
                     <h1 id="chat-manager">聊天管理</h1>
                     <div class="container">
-                        <h2>查看频道信息</h2>
+                        <h2>
+                            查看频道信息<a
+                                class="refresh"
+                                onclick="channelTableListener.queryTable()"
+                                >刷新</a
+                            >
+                        </h2>
                         <table id="channel-table"></table>
                         <div class="pg-swap">
                             <button id="channel-button-dn">&lt;</button>
@@ -259,7 +272,14 @@
                 <div class="container">
                     <h1 id="issue-manager">反馈查收</h1>
                     <div class="container show-issue">
-                        <h2>查看反馈信息</h2>
+                        <h2>
+                            查看反馈信息<a
+                                class="refresh"
+                                onclick="issueTableListener.queryTable()"
+                                >刷新</a
+                            >
+                        </h2>
+
                         <table id="issue-table"></table>
                         <div class="pg-swap">
                             <button id="issue-button-dn">&lt;</button>
@@ -283,7 +303,6 @@
             </div>
         </div>
         <script src="../static/js/utils.js"></script>
-        <script src="../static/js/ajax.js"></script>
         <script src="../static/js/manager.js"></script>
         <script>
             // svg 加载
@@ -291,13 +310,13 @@
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
 
             // ajax 请求
-            ajaxFormSubmit("/manager", "form-query-user", "query-user");
-            ajaxFormSubmit("/manager", "form-add-user", "add-user");
-            ajaxFormSubmit("/manager", "form-remove-user", "remove-user");
-            ajaxFormSubmit("/manager", "form-edit-user", "edit-user");
-            ajaxFormSubmit("/manager", "form-add-channel", "add-channel");
-            ajaxFormSubmit("/manager", "form-del-channel", "del-channel");
-            ajaxFormSubmit("/manager", "form-del-issue", "del-issue");
+            formSubmit("/manager/user", "form-query-user", "query-user");
+            formSubmit("/manager/user", "form-add-user", "add-user");
+            formSubmit("/manager/user", "form-remove-user", "remove-user");
+            formSubmit("/manager/user", "form-edit-user", "edit-user");
+            formSubmit("/manager/channel", "form-add-channel", "add-channel");
+            formSubmit("/manager/channel", "form-del-channel", "del-channel");
+            formSubmit("/manager/issue", "form-del-issue", "del-issue");
         </script>
     </body>
 </html>

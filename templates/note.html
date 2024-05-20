@@ -14,7 +14,7 @@
                 <h1>笔记本<span id="note_name_show"></span></h1>
             </div>
             <div class="area">
-                <a href="{{ url_for('index') }}">
+                <a href="{{ url_for('index_html') }}">
                     <div class="icon_exit"></div>
                 </a>
                 <button id="menu_display_button" type="button">
@@ -46,7 +46,6 @@
             </div>
         </div>
         <script src="../static/js/utils.js"></script>
-        <script src="../static/js/ajax.js"></script>
         <script src="../static/js/note.js"></script>
         <script>
             fetchAndSetIcon("icon_note.svg", "icon_note", "");

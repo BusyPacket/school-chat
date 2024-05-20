@@ -64,6 +64,16 @@
 .right::-webkit-scrollbar-corner {
     border-radius: 5px;
 }
+
+.refresh {
+    color: grey;
+    cursor: pointer;
+    font-size: 18px;
+    padding-left: 10px;
+}
+.refresh:active {
+    color: black;
+}
 table {
     border-collapse: collapse;
     overflow-x: auto;

@@ -19,7 +19,7 @@
             </div>
 
             <div class="area">
-                <a href="{{ url_for('index') }}">
+                <a href="/index">
                     <div class="icon_exit"></div>
                 </a>
                 <button id="menu_display_button" type="button">
@@ -43,50 +43,37 @@
                     当前用户：<span class="login_user_span"></span>
                 </h3>
                 <h3 class="group">隶属于：<span class="group_span"></span></h3>
-                <h1 class="title" id="change_username">
-                    修改昵称<span class="tips" id="change_username_msg"></span>
-                </h1>
+                <h1 class="title" id="change_username">修改昵称</h1>
                 <form
                     method="post"
                     id="form_change_username"
                     class="change_username"
                 >
-                    <input
-                        type="hidden"
-                        name="form_type"
-                        value="change_username"
-                    />
-
-                    <div class="input-group item">
-                        <input
-                            class="input"
-                            type="text"
-                            id="new_username"
-                            name="new_username"
-                            placeholder=""
-                            required
-                        />
-                        <label class="placeholder">新用户名</label>
+                    <div class="emm">
+                        <div class="input-group item">
+                            <input
+                                class="input"
+                                type="text"
+                                id="new_username"
+                                name="new_username"
+                                placeholder=""
+                                required
+                            />
+                            <label class="placeholder">新用户名</label>
+                        </div>
+                        <button
+                            type="submit"
+                            value="change_username"
+                            class="icon_save"
+                        ></button>
                     </div>
-                    <button
-                        type="submit"
-                        value="change_username"
-                        class="icon_save"
-                    ></button>
                 </form>
-                <h1 class="title" id="change_password">
-                    修改密码<span class="tips" id="change_password_msg"> </span>
-                </h1>
+                <h1 class="title" id="change_password">修改密码</h1>
                 <form
                     method="post"
                     id="form_change_password"
                     class="change_password"
                 >
-                    <input
-                        type="hidden"
-                        name="form_type"
-                        value="change_password"
-                    />
                     <ul>
                         <li>
                             <div class="input-group item">
@@ -134,23 +121,8 @@
                         </li>
                     </ul>
                 </form>
-                <h1 class="title" id="submit_work_order">
-                    问题反馈<span class="tips" id="submit_work_order_msg">
-                    </span>
-                </h1>
-                <form
-                    method="post"
-                    id="form_submit_work_order"
-                    class="submit_work_order"
-                >
-                    <input
-                        type="hidden"
-                        name="form_type"
-                        value="submit_work_order"
-                    />
-
-                    <p>请描述遇到的问题：</p>
-                    <p>或者发送邮件至1920909109@qq.com</p>
+                <h1 class="title" id="submit_work_order">问题反馈</h1>
+                <form id="form_submit_work_order" class="submit_work_order">
                     <div class="s_box">
                         <textarea
                             name="issue"
@@ -168,7 +140,6 @@
             </div>
         </div>
         <script src="../static/js/utils.js"></script>
-        <script src="../static/js/ajax.js"></script>
         <script>
             // 页面初始化
             window.onload = async function () {
@@ -198,98 +169,24 @@
             fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
 
-            // ajax处理
-            handleSubmit(
+            formSubmit(
+                "/personal_center",
                 "form_change_username",
-                "/personal_center",
-                "change_username_msg",
-                "change_username_msg"
+                "change_username"
             );
-            handleSubmit(
+            formSubmit(
+                "/personal_center",
                 "form_change_password",
-                "/personal_center",
-                "change_password_msg",
-                "change_password_msg"
+                "change_password"
             );
-            handleSubmit_issue(
+            formSubmit(
+                "/personal_center",
                 "form_submit_work_order",
-                "/personal_center",
-                "submit_work_order_msg",
-                "submit_work_order_msg"
+                "submit_work_order",
+                (data) => {
+                    document.getElementById("textarea").value = "";
+                }
             );
-            async function handleSubmit_issue(
-                formId,
-                url,
-                targetElementId,
-                messageProperty
-            ) {
-                // 表单的id，url，返回消息容器的id，后端发来的消息的键叫什么
-                document
-                    .getElementById(formId)
-                    .addEventListener("submit", async function (event) {
-                        event.preventDefault();
-                        let formData = new FormData(this);
-                        fetch(url, {
-                            method: "POST",
-                            body: formData,
-                        })
-                            .then((response) => response.json())
-                            .then((data) => {
-                                const targetElement =
-                                    document.getElementById(targetElementId);
-                                targetElement.textContent =
-                                    data[messageProperty];
-                                const textarea =
-                                    document.getElementById("textarea");
-                                textarea.value = "";
-                            })
-                            .catch((error) => console.error("Error:", error));
-                    });
-            }
-        </script>
-        <script>
-            // 移动端菜单栏状态切换
-            var menu_display = false;
-            const left_menu = document.getElementById("left_menu");
-            const menu_button = document.getElementById("menu_display_button");
-            menu_button.addEventListener("click", function () {
-                menu_display = !menu_display;
-                if (menu_display) {
-                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0.1)";
-                    left_menu.style.display = "block";
-                } else {
-                    menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
-                    left_menu.style.display = "none";
-                }
-            });
-            // 设置媒体查询条件
-            const mediaQuery = window.matchMedia("(min-width: 900px)");
-
-            function handleMediaQueryChange(e) {
-                // 获取所有类名为'left'的div元素
-                const divs = document.querySelectorAll(".left");
-
-                // 根据媒体查询结果设置display属性
-                if (e.matches) {
-                    // 如果屏幕宽度大于768px，设置display为block
-                    divs.forEach((div) => {
-                        div.style.display = "block";
-                    });
-                } else {
-                    // 如果屏幕宽度不大于768px，可以选择设置为其他display值或者不处理
-                    divs.forEach((div) => {
-                        div.style.display = "none"; // 或者保持原有样式
-                        menu_display = false;
-                        menu_button.style.backgroundColor = "rgba(0, 0, 0, 0)";
-                    });
-                }
-            }
-
-            // 监听媒体查询状态变化
-            mediaQuery.addEventListener("change", handleMediaQueryChange);
-
-            // 初始检查
-            handleMediaQueryChange(mediaQuery);
         </script>
     </body>
 </html>

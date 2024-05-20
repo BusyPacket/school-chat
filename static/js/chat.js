@@ -12,7 +12,7 @@ let my_socket = null;
 document.addEventListener("DOMContentLoaded", (event) => {
     const show_channel_name = document.getElementById("channel");
     // 房间获取
-    fetch("/api/get_channels")
+    fetch("/chat/get_channels")
         .then((response) => response.json())
         .then((data) => {
             const channels_list = document.getElementById("channel_list");
@@ -82,11 +82,8 @@ const inputTextMsgMode = {
 };
 
 function join_channel(channel) {
-    if (my_socket != null) {
-        if (my_socket.socket.connected) {
-            my_socket.socket.disconnect();
-        }
-        my_socket = null;
+    if (my_socket != null && my_socket.socket.connected) {
+        my_socket.socket.disconnect();
     }
     msgWindowElement.innerHTML = "";
     my_socket = new SocketIo(channel);
@@ -109,29 +106,32 @@ window.send = function () {
     inputCharNumElement.textContent = `字数: 0/${maxInputCharNum}`;
 };
 
+function uploadMedia(fileType, file) {
+    const formData = new FormData();
+    formData.append(fileType, file); // 添加文件对象
+    fetch("/chat/upload_media", {
+        method: "POST",
+        body: formData,
+    })
+        .then((response) => response.json())
+        .then(function (fileName) {
+            const data = {
+                send_type: fileType,
+                message: fileName,
+                o_file_name: file.name,
+            };
+            my_socket.send(JSON.stringify(data));
+        })
+        .catch(function (error) {
+            console.error("媒体上传失败：", error);
+        });
+}
 // 图片发送处理
 document.getElementById("imageInput").addEventListener("change", function () {
     const file = this.files[0]; // 获取选择的文件对象
     if (file) {
-        const formData = new FormData();
-        formData.append("static_img", file); // 添加文件对象
-        fetch("/upload_static", {
-            method: "POST",
-            body: formData,
-        })
-            .then((response) => response.json())
-            .then(function (fileName) {
-                const data = {
-                    send_type: "img",
-                    message: fileName,
-                };
-                my_socket.send(JSON.stringify(data));
-            })
-            .catch(function (error) {
-                console.error("图片上传失败：", error);
-            });
+        uploadMedia("img", file);
     }
-    // 清空input元素的值
     this.value = "";
 });
 
@@ -139,46 +139,23 @@ document.getElementById("imageInput").addEventListener("change", function () {
 document.getElementById("fileInput").addEventListener("change", function () {
     const file = this.files[0]; // 获取选择的文件对象
     if (file) {
-        const formData = new FormData();
-        formData.append("static_file", file);
-        fetch("/upload_static", {
-            method: "POST",
-            body: formData,
-        })
-            .then((response) => response.json())
-            .then(function (fileName) {
-                const data = {
-                    send_type: "file",
-                    message: fileName,
-                    o_file_name: file.name,
-                };
-                my_socket.send(JSON.stringify(data));
-            })
-            .catch(function (error) {
-                console.error("文件上传失败：", error);
-            });
+        uploadMedia("file", file);
     }
-    // 清空input元素的值
     this.value = "";
 });
 
 class SocketIo {
     constructor(channel) {
         this.channel = channel;
-        this.url = "/chat/" + channel;
+        this.url = "/chat/channel/" + channel;
         this.socket = io.connect(this.url);
         this.statusElement = document.getElementById("websocket_status");
         this.onlineListElement = document.getElementById("chat_online_list");
-        this.socket.on("connect", () => {});
-        this.socket.on("disconnect", () => {
-            this.statusElement.innerHTML = "断开连接";
-            this.statusElement.style.color = "red";
-        });
 
         // 用户消息接收显示
         this.addUserMsgEntity = (message) => {
             message = JSON.parse(message);
-            let msgElement = undefined;
+            let msgElement = null;
             switch (message.data_type) {
                 case "text":
                     msgElement = new TextMsg(message);
@@ -197,55 +174,50 @@ class SocketIo {
             }
             msgWindowElement.appendChild(msgElement.container);
         };
-
         // 系统消息接收显示
         this.addSystemMsgEntity = (message) => {
-            const sender = document.createElement("p");
-            sender.classList.add("msg_system");
-            sender.textContent = "系统：" + message;
-
-            const container = document.createElement("div");
-            container.classList.add("msg");
-            container.appendChild(sender);
-
-            msgWindowElement.appendChild(container);
+            const msgElement = new SysMsg(message);
+            msgWindowElement.appendChild(msgElement.container);
         };
-
-        this.socket.on("join", (sys_msg) => {
-            const textAreaElement = document.getElementById("msg_in");
-            const socketError = (msg) => {
-                this.socket.io.opts.transports = ["polling"]; // 禁用重新连接
-                this.socket.disconnect();
-                this.onlineListElement.innerHTML = "";
-                this.statusElement.style.color = "red";
-                this.statusElement.innerHTML = msg;
-                textAreaElement.setAttribute("readonly", "readonly");
-                document.getElementById("input_num").textContent =
-                    defaultInputChar;
-                sys_msg = msg;
-            };
-
-            if (sys_msg === "no_permission") {
-                socketError("权限不足");
-            } else if (sys_msg === "account_ban") {
-                socketError("账号封禁中");
-            } else if (sys_msg === "invalid_ip") {
-                socketError("非法ip");
-            } else {
-                this.socket.io.opts.transports = ["polling", "websocket"]; // 启用重新连接
-                this.statusElement.innerHTML = "正常";
-                this.statusElement.style.color = "green";
-                textAreaElement.removeAttribute("readonly");
+        this.socket.on("connect", () => {
+            // 官方不建议在这里写代码
+        });
+        this.socket.on("disconnect", (msg) => {
+            console.log(msg);
+            document
+                .getElementById("msg_in")
+                .setAttribute("readonly", "readonly");
+            document.getElementById("input_num").textContent = defaultInputChar;
+            this.onlineListElement.innerHTML = "";
+            this.statusElement.style.color = "red";
+            this.statusElement.textContent = "断开连接";
+        });
+        this.socket.on("error", (response) => {
+            switch (response) {
+                case "no_permission":
+                    response = "权限不足";
+                    break;
+                case "account_ban":
+                    response = "账号封禁中";
+                    break;
+                case "invalid_ip":
+                    response = "非法ip";
+                    break;
+                default:
+                    response = "连接失败";
             }
-            this.addSystemMsgEntity(sys_msg);
+            this.statusElement.style.color = "red";
+            this.statusElement.textContent = response;
+            this.addSystemMsgEntity(response);
         });
-        this.socket.on("ban", function (sys_msg) {
-            this.addSystemMsgEntity(sys_msg);
+        this.socket.on("join", () => {
+            document.getElementById("msg_in").removeAttribute("readonly");
+            this.statusElement.style.color = "green";
+            this.statusElement.textContent = "正常";
         });
-        this.socket.on("quit", function (sys_msg) {
-            this.addSystemMsgEntity(sys_msg);
+        this.socket.on("system_notifications", (msg) => {
+            this.addSystemMsgEntity(msg);
         });
-
         this.socket.on("update_chat_online_list", (chat_online_list) => {
             this.onlineListElement.innerHTML = "";
             for (const username of chat_online_list) {
@@ -275,6 +247,18 @@ class SocketIo {
 
     send(data) {
         this.socket.emit("message", data);
+    }
+}
+
+class SysMsg {
+    constructor(msg) {
+        const sender = document.createElement("p");
+        sender.classList.add("msg_system");
+        sender.textContent = "系统：" + msg;
+
+        this.container = document.createElement("div");
+        this.container.classList.add("msg");
+        this.container.appendChild(sender);
     }
 }
 

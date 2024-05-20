@@ -1,6 +1,15 @@
-from .utils import *
-from .db_mgr import DBManager
-import hashlib
+import hashlib, uuid, time, json
+from flask import Blueprint, request, jsonify, Response
+from flask_login import login_required, login_user, current_user
+
+from model.decorator import state_check_required, check_access
+from model.db_mgr import DBManager
+from model.log import logger
+from model.utils import User, get_timestamp, check_ip_range
+
+app_user_mgr = Blueprint("app_user_mgr", __name__)
+
+reg_ip_dict = {}
 
 def check_username(username):
     username = username.strip() # 去除用户名前后的空格
@@ -40,9 +49,8 @@ def check_login(username, password):
     return msg
 
 
-reg_ip_dict = {}
-
 def register(username, password, password_again, state, admin):
+    
     ip = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
     now = get_timestamp()
     # 检查IP地址是否被锁定
@@ -54,6 +62,7 @@ def register(username, password, password_again, state, admin):
         return "您的ip地址不符合要求"
     
     username = check_username(username)
+    
     db = DBManager()
     if username == '' or password == '' or password_again == '':
         msg = "账号和密码是必填项"
@@ -96,6 +105,7 @@ def register(username, password, password_again, state, admin):
 
 def change_username(username, new_username):
     new_username = check_username(new_username)
+    print(new_username + "1")
     if new_username == '':
         return "用户名不能为空"
     elif username == 'root':
@@ -189,3 +199,155 @@ def manager_editUser(editType, inputData, userId):
         msg = "用户不存在"
     db.close_connection()
     return msg
+
+
+
+# 登录注册模块
+@app_user_mgr.route('/login/handle', methods=['POST'])
+def login_handle():
+    form_type = request.form['form_type']
+    if form_type == "form_login":
+        username = request.form['login_username']
+        password = request.form['login_password']
+
+        result = check_login(username, password)
+        return jsonify({'login_msg': result})
+
+    elif form_type == "form_register":
+        username = request.form['register_username']
+        password = request.form['register_password']
+        password_again = request.form['register_password_again']
+
+        result = register(username, password, password_again, '1', '0')
+        return jsonify({'register_msg': result})
+
+    else:
+        logger.warning("客户端在登录页发送了未知的表单类型")
+
+
+
+# 个人中心模块
+@app_user_mgr.route('/personal_center', methods=['POST'])
+@login_required
+@state_check_required
+def personal_center():
+    form_type = request.form['form_type']
+    username = current_user.username
+    if form_type == "change_username":
+        new_username = request.form['new_username']
+
+        result = change_username(username, new_username)
+        return jsonify({'msg': result})
+
+    elif form_type == "change_password":
+        old_passowrd = request.form['old_passowrd']
+        new_passowrd = request.form['new_passowrd']
+        new_passowrd_again = request.form['new_passowrd_again']
+
+        result = change_password(username, old_passowrd, new_passowrd, new_passowrd_again)
+        return jsonify({'msg': result})
+
+    elif form_type == "submit_work_order":
+        issue = request.form['issue']
+
+        result = submit_work_order(username, issue)
+        return jsonify({'msg': result})
+
+    else:
+        logger.warning(f"用户{username}在个人中心发送了未知表单类型")
+        
+
+# 管理模块
+@app_user_mgr.route('/manager/user', methods=['POST'])
+@login_required
+@state_check_required
+@check_access('admins')
+def manager():
+    def delPassword(userinfo):
+        if userinfo:
+            userinfo.pop('password')
+        return userinfo
+    
+    form_type = request.form['form_type']
+    if form_type == "queryUserTable":
+        start = int(request.form['start'])
+        length = int(request.form['length'])
+        db = DBManager()
+        userList = db.query_user_table(start, length)
+        db.close_connection()
+        response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
+        return response
+
+    elif form_type == "query-user":
+        db = DBManager()
+        userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
+        db.close_connection()
+        userinfo = delPassword(userinfo)
+        if userinfo == None:
+            userinfo = {
+            "msg": "该用户不存在"
+        }
+        response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
+        return response
+
+    elif form_type == 'add-user':
+        username = request.form['username']
+        password = request.form['password']
+        password_again = request.form['password-again']
+        state = request.form['state']
+        admin = request.form['admin']
+        result = register(username, password, password_again, state, admin)
+        return jsonify({'msg': result})
+
+    elif form_type == 'remove-user':
+        db = DBManager()
+        userinfo = db.query_user_data('userinfo', 'id', request.form['user-id'])
+        if userinfo:
+            if userinfo["username"] == "root":
+                msg = "root用户不能被删除！"
+            else:
+                msg = db.delete_data('userinfo', userinfo["id"])
+        else:
+            msg = "查无此人"
+        db.close_connection()
+        return jsonify({'msg': msg})
+
+    elif form_type == 'edit-user':
+        userId = request.form['user-id']
+        editType = request.form['edit-user-radio']
+        data = request.form['value']
+        result = manager_editUser(editType, data, userId)
+        return jsonify({'msg': result})
+
+    else:
+        return jsonify({'msg': '非法操作！未知的操作类型'})
+
+
+# 管理模块
+@app_user_mgr.route('/manager/issue', methods=['POST'])
+@login_required
+@state_check_required
+@check_access('admins')
+def issue_collect():
+    form_type = request.form['form_type']
+
+    if form_type == 'queryIssueTable':
+        start = int(request.form['start'])
+        length = int(request.form['length'])
+
+        db = DBManager()
+        issueList = db.query_issue_table(start, length)
+        db.close_connection()
+
+        response = Response(json.dumps(issueList, sort_keys=False), mimetype='application/json')
+        return response
+
+    elif form_type == 'del-issue':
+        issueId = request.form['issue-id']
+        db = DBManager()
+        result = db.delete_data('issue_list', issueId)
+        db.close_connection()
+        return jsonify({'msg': result})
+    
+    else:
+        return jsonify({'msg': '非法操作！未知的操作类型'})

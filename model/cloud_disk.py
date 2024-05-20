@@ -1,5 +1,11 @@
-from model.utils import *
+import os
 from urllib.parse import quote
+from flask import Blueprint, request, jsonify, send_file, abort
+from flask_login import login_required, current_user
+
+from model.log import logger
+from model.decorator import state_check_required
+
 
 app_cloud_disk = Blueprint("app_cloud_disk", __name__)
 
@@ -31,7 +37,7 @@ def total_use(path):
 @login_required
 @state_check_required
 def cloud_private():
-    user_root_path = os.path.join('./data/private_disk/', current_user.uid)
+    user_root_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid)
     os.makedirs(user_root_path, exist_ok=True)
 
     files = os.listdir(user_root_path)
@@ -56,7 +62,7 @@ def cloud_private():
 @login_required
 @state_check_required
 def upload_file():
-    user_root_path = os.path.join('./data/private_disk/', current_user.uid)
+    user_root_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid)
     if total_use(user_root_path) >= cloud_private_max_size:
         return jsonify({'msg': '云盘空间已满'})
     else:
@@ -76,17 +82,18 @@ def upload_file():
 @login_required
 @state_check_required
 def download_file(filename):
-    user_root_path = os.path.join('./data/private_disk/', current_user.uid)
-    try:
-        encoded_filename = quote(filename)
-        file_path = os.path.join(user_root_path, filename)
+    user_root_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid)
+    print(os.listdir(user_root_path))
+    encoded_filename = quote(filename)
+    file_path = os.path.join(user_root_path, filename)
+    print(file_path)
+    if os.path.isfile(file_path):
         return send_file(
             file_path,
             as_attachment=True,
             download_name=encoded_filename
         )
-    except FileNotFoundError:
-        abort(404)
+    return abort(404)
 
 
 # 私人盘删除文件 api
@@ -94,7 +101,7 @@ def download_file(filename):
 @login_required
 @state_check_required
 def delete_file(filename):
-    file_path = os.path.join('./data/private_disk/', current_user.uid, filename)
+    file_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid, filename)
     print(file_path)
     if filename and os.path.exists(file_path):
         try:         
@@ -103,5 +110,4 @@ def delete_file(filename):
         except Exception as e:
             return f'Error deleting file: {str(e)}'
     else:
-        
         return 'File not found'
