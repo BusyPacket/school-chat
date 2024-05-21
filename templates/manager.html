@@ -31,23 +31,8 @@
                 <div class="container">
                     <h1 id="user-manager">用户管理</h1>
                     <div class="container show-userinfo">
-                        <h2>
-                            查看用户信息<a
-                                class="refresh"
-                                onclick="init_userTableListener()"
-                                >刷新</a
-                            >
-                            <a class="refresh" onclick="lastUser()"
-                                >最后<span id="last_user_info"></span>条记录</a
-                            >
-                        </h2>
-
-                        <table id="user-list"></table>
-                        <div class="pg-swap">
-                            <button id="queryUserTable-dn">&lt;</button>
-                            第<span id="user-list-page"></span>页
-                            <button id="queryUserTable-up">&gt;</button>
-                        </div>
+                        <h2>查看用户信息</h2>
+                        <div id="queryUserList"></div>
                     </div>
                     <div class="container query-user">
                         <h2>查询用户</h2>
@@ -313,10 +298,22 @@
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
 
             // ajax 请求
-            formSubmit("/manager/user", "form-query-user", "query-user");
-            formSubmit("/manager/user", "form-add-user", "add-user");
-            formSubmit("/manager/user", "form-remove-user", "remove-user");
-            formSubmit("/manager/user", "form-edit-user", "edit-user");
+            formSubmit(
+                "/manager/user/query_user",
+                "form-query-user",
+                "query-user"
+            );
+            formSubmit("/manager/user/add_user", "form-add-user", "add-user");
+            formSubmit(
+                "/manager/user/remove_user",
+                "form-remove-user",
+                "remove-user"
+            );
+            formSubmit(
+                "/manager/user/edit_user",
+                "form-edit-user",
+                "edit-user"
+            );
             formSubmit("/manager/channel", "form-add-channel", "add-channel");
             formSubmit("/manager/channel", "form-del-channel", "del-channel");
             formSubmit("/manager/issue", "form-del-issue", "del-issue");

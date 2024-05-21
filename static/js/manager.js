@@ -28,11 +28,14 @@ class TableRendering {
     constructor(boxId, rootUrl) {
         this.maxBoxElement = document.getElementById(boxId);
         this.tableElement = document.createElement("table");
+        this.queryLeftElement = document.createElement("button");
+        this.queryRightElement = document.createElement("button");
         this.rootUrl = rootUrl;
         this.tablePage = 1;
         this.tablePageMax = false;
         this.queryStart = 0;
         this.queryStep = 10;
+        this.tableMaxHeight = 0;
 
         this.makeSendData = () => {
             const formData = new FormData();
@@ -44,14 +47,16 @@ class TableRendering {
             const refreshElement = document.createElement("button");
             refreshElement.textContent = "刷新";
 
-            const queryLeftElement = document.createElement("button");
-            queryLeftElement.innerHTML = "&lt;";
+            this.queryLeftElement.innerHTML = "&lt;";
+            this.queryLeftElement.style.display = "none";
 
             const pageElement = document.createElement("span");
-            pageElement.textContent = this.tablePage;
+            this.setPageElementTextContent = (page) => {
+                pageElement.textContent = "第" + page + "页";
+            };
+            this.setPageElementTextContent(this.tablePage);
 
-            const queryRightElement = document.createElement("button");
-            queryRightElement.innerHTML = "&gt;";
+            this.queryRightElement.innerHTML = "&gt;";
 
             const queryLastElement = document.createElement("button");
             queryLastElement.textContent = "最后";
@@ -60,28 +65,41 @@ class TableRendering {
             buttonAreaElement.classList.add("pg-swap");
 
             buttonAreaElement.appendChild(refreshElement);
-            buttonAreaElement.appendChild(queryLeftElement);
+            buttonAreaElement.appendChild(this.queryLeftElement);
             buttonAreaElement.appendChild(pageElement);
-            buttonAreaElement.appendChild(queryRightElement);
+            buttonAreaElement.appendChild(this.queryRightElement);
             buttonAreaElement.appendChild(queryLastElement);
 
-            queryLeftElement.addEventListener("click", () => {
+            refreshElement.addEventListener("click", () => {
+                this.fetchData("/query_list", this.makeSendData());
+            });
+
+            this.queryLeftElement.addEventListener("click", () => {
                 if (this.tablePage > 1) {
                     this.queryStart -= this.queryStep;
                     this.fetchData("/query_list", this.makeSendData());
                     this.tablePage--;
                     this.tablePageMax = false;
-                    pageElement.textContent = this.tablePage;
+
+                    this.setPageElementTextContent(this.tablePage);
+                    if (this.tablePage == 1) {
+                        this.queryLeftElement.style.display = "none";
+                    }
                 }
             });
 
-            queryRightElement.addEventListener("click", () => {
+            this.queryRightElement.addEventListener("click", () => {
                 if (!this.tablePageMax) {
                     this.queryStart += this.queryStep;
                     this.fetchData("/query_list", this.makeSendData());
                     this.tablePage++;
-                    pageElement.textContent = this.tablePage;
+                    this.setPageElementTextContent(this.tablePage);
+                    this.queryLeftElement.style.display = "block";
                 }
+            });
+
+            queryLastElement.addEventListener("click", () => {
+                this.fetchData("/query_list_last", this.makeSendData());
             });
 
             this.maxBoxElement.appendChild(buttonAreaElement);
@@ -108,10 +126,12 @@ class TableRendering {
             .catch((error) => console.error("Error:", error));
     }
     refreshTable(data) {
-        // this.tableElement.innerHTML = "";
+        this.tableElement.innerHTML = "";
+        let columnNum = 0;
         this.makeTableHead = () => {
             const tr = document.createElement("tr");
             for (let key in data[0]) {
+                columnNum += 1;
                 const td = document.createElement("td");
                 td.style.fontWeight = "bold";
                 td.textContent = key;
@@ -131,17 +151,32 @@ class TableRendering {
                 this.tableElement.appendChild(tr);
             }
             if (data.length < this.queryStep) {
+                const height =
+                    (this.tableMaxHeight / this.queryStep) *
+                    (this.queryStep - data.length - 1);
                 const td = document.createElement("td");
+
+                td.style.textAlign = "center";
+                td.style.height = height + "px";
+
+                td.colSpan = columnNum;
                 td.textContent = "到达了世界的尽头~";
-                td.setAttribute("style", "text-align: center");
+
                 const tr = document.createElement("tr");
                 tr.appendChild(td);
                 this.tableElement.appendChild(tr);
+                this.tablePageMax = true;
+                this.queryRightElement.style.display = "none";
+            } else {
+                this.queryRightElement.style.display = "block";
             }
         };
         this.makeTableHead();
         this.makeTableBody();
-        this.maxBoxElement.appendChild(this.tableElement);
+        const height = this.tableElement.clientHeight;
+        if (height > this.tableMaxHeight) {
+            this.tableMaxHeight = height;
+        }
     }
 }
 const queryUserList = new TableRendering("queryUserList", "/manager/user");

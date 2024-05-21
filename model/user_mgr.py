@@ -74,7 +74,7 @@ def register(username, password, password_again, state, admin):
         msg = "用户名已存在"
     else:     
         # 检查IP地址在过去10分钟内是否已经创建了5个账户
-        if ip in reg_ip_dict and 'timestamps' in reg_ip_dict[ip]:
+        if (ip in reg_ip_dict and 'timestamps' in reg_ip_dict[ip]) and ip != '127.0.0.1':
             reg_ip_dict[ip]['timestamps'] = [t for t in reg_ip_dict[ip]['timestamps'] if now - t < 600]
             if len(reg_ip_dict[ip]['timestamps']) >= 5:
                 # 如果已经创建了5个账户，锁定IP地址30分钟
@@ -258,18 +258,17 @@ def personal_center():
         
 
 # 管理模块
-@app_user_mgr.route('/manager/user', methods=['POST'])
+@app_user_mgr.route('/manager/user/<action>', methods=['POST'])
 @login_required
 @state_check_required
 @check_access('admins')
-def manager():
+def manager(action):
     def delPassword(userinfo):
         if userinfo:
             userinfo.pop('password')
         return userinfo
-    
-    form_type = request.form['form_type']
-    if form_type == "queryUserTable":
+        
+    if action == "query_list":
         start = int(request.form['start'])
         length = int(request.form['length'])
         db = DBManager()
@@ -278,15 +277,17 @@ def manager():
         response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
         return response
 
-    elif form_type == "queryUserTableLast":
+    elif action == "query_list_last":
         length = int(request.form['length'])
         db = DBManager()
         userList = db.query_user_table_last(length)
         db.close_connection()
         response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
         return response
-    
-    elif form_type == "query-user":
+
+    #form_type = request.form['form_type']
+
+    elif action == "query_user":
         db = DBManager()
         userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
         db.close_connection()
@@ -298,7 +299,8 @@ def manager():
         response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
         return response
 
-    elif form_type == 'add-user':
+
+    elif action == "add_user":
         username = request.form['username']
         password = request.form['password']
         password_again = request.form['password-again']
@@ -306,6 +308,7 @@ def manager():
         admin = request.form['admin']
         result = register(username, password, password_again, state, admin)
         return jsonify({'msg': result})
+
 
     elif form_type == 'remove-user':
         db = DBManager()
