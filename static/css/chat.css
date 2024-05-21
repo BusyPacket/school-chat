@@ -8,7 +8,6 @@
     margin: 10px auto;
     padding-top: 5px;
 }
-
 .left ul li {
     padding: 5px 0;
     border-radius: 10px;
@@ -137,22 +136,27 @@
     border-bottom: none;
 }
 /*滚动条样式*/
-.msg_window::-webkit-scrollbar {
+.msg_window::-webkit-scrollbar,
+.left::-webkit-scrollbar {
     width: 4px;
 }
-.msg_window::-webkit-scrollbar-thumb {
+.msg_window::-webkit-scrollbar-thumb,
+.left::-webkit-scrollbar-thumb {
     border-radius: 10px;
     -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
     background: rgba(0, 0, 0, 0.2);
 }
-.msg_window::-webkit-scrollbar-track {
+.msg_window::-webkit-scrollbar-track,
+.left::-webkit-scrollbar-track {
     -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
     border-radius: 5px;
     background: rgba(0, 0, 0, 0.1);
 }
-.msg_window::-webkit-scrollbar-corner {
+.msg_window::-webkit-scrollbar-corner,
+.left::-webkit-scrollbar-corner {
     border-radius: 5px;
 }
+
 /* code scorll */
 .msg_code::-webkit-scrollbar {
     height: 7px;

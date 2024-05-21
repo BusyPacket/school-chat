@@ -24,6 +24,57 @@ modifyUserRadioElements.forEach((radio) => {
     });
 });
 
+function handleTableData(data, tableID) {
+    const table = document.getElementById(tableID);
+    table.innerHTML = "";
+    // 制作表头
+    const tr = document.createElement("tr");
+    for (let key in data[0]) {
+        const td = document.createElement("td");
+        td.textContent = key;
+        td.style.fontWeight = "bold";
+        tr.appendChild(td);
+    }
+    table.appendChild(tr);
+    // 插入内容
+    data.forEach((info) => {
+        if (info) {
+            const tr = document.createElement("tr");
+            data = handleUserInfo(info);
+            for (let j in info) {
+                const td = document.createElement("td");
+                td.innerText = info[j];
+                tr.appendChild(td);
+            }
+            table.appendChild(tr);
+        }
+    });
+    if (data.length < userTableListener.queryStep) {
+        const td = document.createElement("td");
+        td.innerText = "到达了世界的尽头~";
+        td.setAttribute("style", "text-align: center");
+
+        const tr = document.createElement("tr");
+        tr.appendChild(td);
+        table.appendChild(tr);
+    }
+}
+
+window.lastUser = function () {
+    const formData = new FormData();
+    formData.append("form_type", "queryUserTableLast");
+    formData.append("length", userTableListener.queryStep);
+
+    fetch("/manager/user", {
+        method: "POST",
+        body: formData,
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            handleTableData(data, "user-list");
+        })
+        .catch((error) => console.error("Error:", error));
+};
 // 查询table
 function TableEventListener(
     url,
@@ -42,10 +93,11 @@ function TableEventListener(
     this.upButton = document.getElementById(buttonUp);
     this.dnButton = document.getElementById(buttonDn);
     this.queryStart = 0;
-    this.queryStep = 5; // 一次性查询多少条数据
+    this.queryStep = 10; // 一次性查询多少条数据
+    document.getElementById("last_user_info").textContent = this.queryStep;
     this.initialize = function () {
         this.queryTable();
-        this.tablePageElement.innerText = this.tablePage;
+        this.tablePageElement.textContent = this.tablePage;
     };
     const self = this; // 保存对当前对象的引用
     document.addEventListener("DOMContentLoaded", function () {
@@ -57,7 +109,7 @@ function TableEventListener(
                 this.queryStart += 5;
                 this.queryTable();
                 this.tablePage++;
-                this.tablePageElement.innerText = this.tablePage;
+                this.tablePageElement.textContent = this.tablePage;
             }
         });
         this.dnButton.addEventListener("click", () => {
@@ -66,7 +118,7 @@ function TableEventListener(
                 this.queryTable();
                 this.tablePage--;
                 this.tablePageMax = false;
-                this.tablePageElement.innerText = this.tablePage;
+                this.tablePageElement.textContent = this.tablePage;
             }
         });
     };
@@ -81,45 +133,28 @@ function TableEventListener(
         })
             .then((response) => response.json())
             .then((data) => {
-                const table = document.getElementById(this.tableId);
-                table.innerHTML = "";
-                // 制作表头
-                let tr = document.createElement("tr");
-                for (const key in data[0]) {
-                    let td = document.createElement("td");
-                    td.textContent = key;
-                    td.style.fontWeight = "bold";
-                    tr.appendChild(td);
-                }
-                table.appendChild(tr);
-                // 插入内容
-                data.forEach((info) => {
-                    if (info) {
-                        let tr = document.createElement("tr");
-                        data = handleUserInfo(info);
-                        for (let j in info) {
-                            let td = document.createElement("td");
-                            td.innerText = info[j];
-                            tr.appendChild(td);
-                        }
-                        table.appendChild(tr);
-                    }
-                });
-                if (data.length < 5) {
+                result = handleTableData(data, this.tableId);
+                if (result == "max") {
                     this.tablePageMax = true;
-                    let tr = document.createElement("tr");
-                    let td = document.createElement("td");
-                    td.innerText = "到达了世界的尽头~";
-                    td.setAttribute("style", "text-align: center");
-                    tr.appendChild(td);
-                    table.appendChild(tr);
                 }
             })
             .catch((error) => console.error("Error:", error));
     };
 }
 
-const userTableListener = new TableEventListener(
+function init_userTableListener() {
+    userTableListener = new TableEventListener(
+        "/manager/user",
+        "queryUserTable",
+        "user-list",
+        "user-list-page",
+        "queryUserTable-up",
+        "queryUserTable-dn"
+    );
+    userTableListener.addEventListeners();
+}
+
+let userTableListener = new TableEventListener(
     "/manager/user",
     "queryUserTable",
     "user-list",

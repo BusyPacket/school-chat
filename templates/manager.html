@@ -34,8 +34,11 @@
                         <h2>
                             查看用户信息<a
                                 class="refresh"
-                                onclick="userTableListener.queryTable()"
+                                onclick="init_userTableListener()"
                                 >刷新</a
+                            >
+                            <a class="refresh" onclick="lastUser()"
+                                >最后<span id="last_user_info"></span>条记录</a
                             >
                         </h2>
 

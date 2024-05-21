@@ -67,6 +67,24 @@ class DBManager:
             list_dic_userinfos.append(dic_userinfo)
         return list_dic_userinfos
 
+    def query_user_table_last(self, length):
+        query = f" SELECT * FROM userinfo ORDER BY id DESC LIMIT ?"
+        self.cursor.execute(query, (length,))
+        list_tup_userinfos = self.cursor.fetchall()  # 使用 fetchall() 来获取所有结果行
+        # 对结果进行升序排序，假设id是第一列
+        list_tup_userinfos = sorted(list_tup_userinfos, key=lambda x: x[0])
+        list_dic_userinfos = []
+        for i in list_tup_userinfos:
+            dic_userinfo = {}
+            dic_userinfo['用户id'] = i[0]
+            dic_userinfo['用户名'] = i[1]
+            dic_userinfo['状态'] = i[3]
+            dic_userinfo['最后登录时间'] = i[4]
+            dic_userinfo['属组'] = i[5].split(',')
+            list_dic_userinfos.append(dic_userinfo)
+        return list_dic_userinfos
+
+
     def query_issue_table(self, start, length):
         query = f"SELECT * FROM issue_list LIMIT {start}, {length}"
         self.cursor.execute(query)

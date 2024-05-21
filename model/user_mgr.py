@@ -1,4 +1,4 @@
-import hashlib, uuid, time, json
+import hashlib, uuid, time, json, re
 from flask import Blueprint, request, jsonify, Response
 from flask_login import login_required, login_user, current_user
 
@@ -12,7 +12,7 @@ app_user_mgr = Blueprint("app_user_mgr", __name__)
 reg_ip_dict = {}
 
 def check_username(username):
-    username = username.strip() # 去除用户名前后的空格
+    username = username.strip() # 去除用户名前后的空白字符
     return username
 
 def check_len_username(username):
@@ -278,6 +278,14 @@ def manager():
         response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
         return response
 
+    elif form_type == "queryUserTableLast":
+        length = int(request.form['length'])
+        db = DBManager()
+        userList = db.query_user_table_last(length)
+        db.close_connection()
+        response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
+        return response
+    
     elif form_type == "query-user":
         db = DBManager()
         userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
