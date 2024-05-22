@@ -1,6 +1,7 @@
 import json, os, toml
 from pathlib import Path
-from flask import Blueprint, request, jsonify
+from urllib.parse import quote
+from flask import Blueprint, request, jsonify, send_file
 from flask_login import login_required, current_user
 from flask_socketio import Namespace, emit, send, disconnect
 
@@ -65,16 +66,39 @@ def upload_media():
 
     return 'Something went wrong', 400
 
+root_path = os.path.join(os.getcwd(), "./static/chat_tmp/file")
+
+@app_chat.route("/chat/download_media/<filename>", methods=['GET'])
+@login_required
+@state_check_required
+def download_media(filename):
+    encoded_filename = quote(filename)
+    filename_list = encoded_filename.split(".")[-2:]
+    o_filename = filename_list[-2] + "." + filename_list[-1]
+    
+    file_path = os.path.join(root_path, filename)
+    return send_file(
+            file_path,
+            as_attachment=True,
+            download_name=o_filename
+        )
+    return abort(404)
 
 # my_socket_io
 class Message:
-    def __init__(self, sender: str, send_time: str, data_type: int, data: str, o_file_name: str):
+    def __init__(self, sender: str, send_time: str, data_type: int, data: str):
         self.sender: str = sender
         self.sender_ip: str = request.headers.get('X-Forwarded-For') if request.headers.get('X-Forwarded-For') else request.remote_addr
         self.send_time: str = send_time
         self.data_type: int = data_type
         self.data: str = data
-        self.o_file_name: str = o_file_name
+
+class MediaMessage(Message):
+    def __init__(self, sender: str, send_time: str, data_type: int, f_filename: str, o_filename: str):
+        super().__init__(sender, send_time, data_type, "")
+        # 初始化子类特有的属性
+        self.f_filename: str = f_filename
+        self.o_filename: str = o_filename
 
 
 class HistoryMsg:
@@ -90,19 +114,18 @@ class HistoryMsg:
 
 
 def text_msg(sender: str, send_time: str, data: str) -> str:
-    return json.dumps(Message(sender, send_time, 'text', data, "").__dict__)
+    return json.dumps(Message(sender, send_time, 'text', data).__dict__)
 
 
 def code_msg(sender: str, send_time: str, data: str) -> str:
-    return json.dumps(Message(sender, send_time, 'code', data, "").__dict__)
+    return json.dumps(Message(sender, send_time, 'code', data).__dict__)
 
 
-def img_msg(sender: str, send_time: str, data: str) -> str:
-    return json.dumps(Message(sender, send_time, 'imgName', data, "").__dict__)
+def img_msg(sender: str, send_time: str, f_filename: str) -> str:
+    return json.dumps(MediaMessage(sender, send_time, 'img', f_filename, "").__dict__)
 
-def file_msg(sender: str, send_time: str, data: str, o_file_name: str) -> str:
-    return json.dumps(Message(sender, send_time, 'fileName', data, o_file_name).__dict__)
-
+def file_msg(sender: str, send_time: str, f_filename: str, o_file_name: str) -> str:
+    return json.dumps(MediaMessage(sender, send_time, 'file', f_filename, o_file_name).__dict__)
 
 
 class MySocketio(Namespace):
@@ -178,15 +201,27 @@ class MySocketio(Namespace):
             elif msg['send_type'] == 'code':
                 data = code_msg(username, timestamp, msg["message"])
                 
-            elif msg['send_type'] == 'img':
-                data = img_msg(username, timestamp, msg["message"])
-                
-            elif msg['send_type'] == 'file':
-                data = file_msg(username, timestamp, msg["message"], msg["o_file_name"])
-                
             else:
                 logger.warning(f'聊天系统：收到一条未知类型的消息')
             
             logger.info(f'IP地址为{json.loads(data)["sender_ip"]}的用户"{username}"发送{msg["send_type"]}类型消息：{msg["message"].strip()}')
             self.history_msg.history_msg_add(data)
             emit('message', data, broadcast=True)
+
+    def on_media(self, msg):
+        msg = json.loads(msg)
+        username = current_user.username
+        timestamp = get_timestamp()
+
+        if msg['send_type'] == 'img':
+            data = img_msg(username, timestamp, msg["f_filename"])
+                
+        elif msg['send_type'] == 'file':
+            data = file_msg(username, timestamp, msg["f_filename"], msg["o_filename"])
+            
+        else:
+            logger.warning(f'聊天系统：收到一条未知类型的消息')
+
+        logger.info(f'IP地址为{json.loads(data)["sender_ip"]}的用户"{username}"在聊天室上传了资源：{msg["f_filename"].strip()}')
+        self.history_msg.history_msg_add(data)
+        emit('message', data, broadcast=True)

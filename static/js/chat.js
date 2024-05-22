@@ -114,13 +114,13 @@ function uploadMedia(fileType, file) {
         body: formData,
     })
         .then((response) => response.json())
-        .then(function (fileName) {
+        .then(function (url_filename) {
             const data = {
                 send_type: fileType,
-                message: fileName,
-                o_file_name: file.name,
+                f_filename: url_filename,
+                o_filename: file.name,
             };
-            my_socket.send(JSON.stringify(data));
+            my_socket.sendMedia(JSON.stringify(data));
         })
         .catch(function (error) {
             console.error("媒体上传失败：", error);
@@ -152,33 +152,6 @@ class SocketIo {
         this.statusElement = document.getElementById("websocket_status");
         this.onlineListElement = document.getElementById("chat_online_list");
 
-        // 用户消息接收显示
-        this.addUserMsgEntity = (message) => {
-            message = JSON.parse(message);
-            let msgElement = null;
-            switch (message.data_type) {
-                case "text":
-                    msgElement = new TextMsg(message);
-                    break;
-                case "code":
-                    msgElement = new CodeMsg(message);
-                    break;
-                case "imgName":
-                    msgElement = new ImgMsg(message);
-                    break;
-                case "fileName":
-                    msgElement = new FileMsg(message);
-                    break;
-                default:
-                    msgElement = new TextMsg(message);
-            }
-            msgWindowElement.appendChild(msgElement.container);
-        };
-        // 系统消息接收显示
-        this.addSystemMsgEntity = (message) => {
-            const msgElement = new SysMsg(message);
-            msgWindowElement.appendChild(msgElement.container);
-        };
         this.socket.on("connect", () => {
             // 官方不建议在这里写代码
         });
@@ -229,8 +202,6 @@ class SocketIo {
                 this.onlineListElement.appendChild(li);
             }
         });
-
-        // 历史消息处理
         this.socket.on("history_messages", (history_messages) => {
             for (let msg of history_messages) {
                 this.addUserMsgEntity(msg);
@@ -238,15 +209,40 @@ class SocketIo {
             this.addSystemMsgEntity("以上是历史消息");
             msgWindowElement.scrollTop = msgWindowElement.scrollHeight; // 滚动到最底部
         });
-
-        // 消息接收处理
         this.socket.on("message", (msg) => {
             this.addUserMsgEntity(msg);
         });
     }
-
+    addSystemMsgEntity(message) {
+        const msgElement = new SysMsg(message);
+        msgWindowElement.appendChild(msgElement.container);
+    }
+    addUserMsgEntity(message) {
+        message = JSON.parse(message);
+        let msgElement = null;
+        switch (message.data_type) {
+            case "text":
+                msgElement = new TextMsg(message);
+                break;
+            case "code":
+                msgElement = new CodeMsg(message);
+                break;
+            case "img":
+                msgElement = new ImgMsg(message);
+                break;
+            case "file":
+                msgElement = new FileMsg(message);
+                break;
+            default:
+                msgElement = new TextMsg(message);
+        }
+        msgWindowElement.appendChild(msgElement.container);
+    }
     send(data) {
         this.socket.emit("message", data);
+    }
+    sendMedia(data) {
+        this.socket.emit("media", data);
     }
 }
 
@@ -339,7 +335,7 @@ class ImgMsg extends Msg {
         super(msg);
 
         const img = document.createElement("img");
-        img.src = "../static/chat_tmp/img/" + msg.data;
+        img.src = "../static/chat_tmp/img/" + msg.f_filename;
 
         this.container.appendChild(img);
     }
@@ -354,7 +350,7 @@ class FileMsg extends Msg {
         svg.src = "../static/svg/icon_file.svg";
 
         const fileName = document.createElement("p");
-        fileName.textContent = msg.o_file_name;
+        fileName.textContent = msg.o_filename;
 
         const file_show = document.createElement("div");
         file_show.classList.add("file_show");
@@ -365,11 +361,9 @@ class FileMsg extends Msg {
         a_svg.classList.add("a_svg");
         a_svg.src = "../static/svg/icon_download.svg";
 
-        const a = document.createElement("a"); // 下载链接
-        a.href = "../static/chat_tmp/file/" + msg.data; // 文件url
-        a.download = msg.o_file_name; // 下载下来的新文件名，但是大概率会被浏览器安全策略屏蔽
+        const a = document.createElement("a");
+        a.href = "/chat/download_media/" + msg.f_filename;
         a.appendChild(a_svg);
-
         const fileBox = document.createElement("div");
         fileBox.classList.add("msg_file");
         fileBox.appendChild(file_show);

@@ -83,10 +83,8 @@ def upload_file():
 @state_check_required
 def download_file(filename):
     user_root_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid)
-    print(os.listdir(user_root_path))
     encoded_filename = quote(filename)
     file_path = os.path.join(user_root_path, filename)
-    print(file_path)
     if os.path.isfile(file_path):
         return send_file(
             file_path,
@@ -102,7 +100,6 @@ def download_file(filename):
 @state_check_required
 def delete_file(filename):
     file_path = os.path.join(os.getcwd(), 'data/private_disk/', current_user.uid, filename)
-    print(file_path)
     if filename and os.path.exists(file_path):
         try:         
             os.remove(file_path)

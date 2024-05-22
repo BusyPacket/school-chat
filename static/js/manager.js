@@ -178,15 +178,22 @@ class TableRendering {
         }
     }
 }
-class UserTableRendering extends TableRendering() {
+class UserTableRendering extends TableRendering {
     constructor(boxId, rootUrl) {
         super(boxId, rootUrl);
-        this.queryStep = 9999;
     }
-    initialize() {
-        this.maxBoxElement.appendChild(this.tableElement);
-        this.makeButtonArea();
-        this.fetchData("/query_like_user", this.makeSendData());
+    initialize(data) {
+        this.maxBoxElement.innerHTML = "";
+        if (data["state"] === "error") {
+            const p = document.createElement("p");
+            p.style.color = "red";
+            p.textContent = data["msg"];
+            this.maxBoxElement.appendChild(p);
+        } else {
+            data = data["msg"];
+            this.maxBoxElement.appendChild(this.tableElement);
+            this.refreshTable(data);
+        }
     }
 }
 

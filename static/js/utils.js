@@ -179,9 +179,10 @@ function formSubmit(url, formId, formType, callback = null) {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    displayDataAtFormTop(formId, data);
                     if (callback) {
                         callback(data);
+                    } else {
+                        displayDataAtFormTop(formId, data);
                     }
                 })
                 .catch((error) => {

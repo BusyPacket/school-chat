@@ -296,7 +296,7 @@
                 "query-user"
             );
             formSubmit(
-                "/manager/user/query_like_user",
+                "/manager/user/fuzzy_query_user",
                 "form-query-like-user",
                 "query-like-user",
                 (data) => {
@@ -304,6 +304,7 @@
                         "queryLikeUserList",
                         "/manager/user"
                     );
+                    queryLikeUserList.initialize(data);
                 }
             );
             formSubmit("/manager/user/add_user", "form-add-user", "add-user");
