@@ -8,23 +8,21 @@ from . import socketio
 
 app_channel_mgr = Blueprint("app_channel_mgr", __name__)
 
-@app_channel_mgr.route('/manager/channel', methods=['POST'])
+@app_channel_mgr.route('/manager/channel/<action>', methods=['POST'])
 @login_required
 @state_check_required
 @check_access('admins')
-def channel_mgr():
+def channel_mgr(action):
     PREFIX_PATH = "/chat/channel/"
 
-    form_type = request.form['form_type']
-
-    if form_type == 'queryChannelTable':
+    if action == 'query_list':
         start = int(request.form['start'])
         length = int(request.form['length'])
         channelList = config_mgr.read_channel_show(start, length)
         response = Response(json.dumps(channelList, sort_keys=False), mimetype='application/json')
         return response
 
-    elif form_type == 'add-channel':  
+    elif action == "add":  
         namespace = request.form['namespace']
         full_namespace = PREFIX_PATH + namespace
         channel_name = request.form['channel-name']
@@ -33,7 +31,7 @@ def channel_mgr():
         socketio.on_namespace(MySocketio(full_namespace, channel_name, access_group))
         return jsonify({'msg': result})
 
-    elif form_type == 'del-channel':
+    elif action == "remove":
         namespace = request.form['namespace']
         full_namespace = PREFIX_PATH + namespace
         # logger.debug(socketio.server.namespace_handlers)

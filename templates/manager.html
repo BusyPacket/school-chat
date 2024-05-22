@@ -48,6 +48,21 @@
                             </div>
                         </form>
                     </div>
+                    <div class="container query-user">
+                        <h2>模糊查询用户</h2>
+                        <form id="form-query-like-user">
+                            <div>
+                                <input
+                                    type="text"
+                                    placeholder="用户名"
+                                    name="username"
+                                    required
+                                />
+                                <button type="submit">查询</button>
+                            </div>
+                        </form>
+                        <div id="queryLikeUserList"></div>
+                    </div>
                     <div class="container add-user">
                         <h2>新建用户</h2>
                         <form id="form-add-user">
@@ -206,19 +221,8 @@
                 <div class="container">
                     <h1 id="chat-manager">聊天管理</h1>
                     <div class="container">
-                        <h2>
-                            查看频道信息<a
-                                class="refresh"
-                                onclick="channelTableListener.queryTable()"
-                                >刷新</a
-                            >
-                        </h2>
-                        <table id="channel-table"></table>
-                        <div class="pg-swap">
-                            <button id="channel-button-dn">&lt;</button>
-                            第<span id="channel-page"></span>页
-                            <button id="channel-button-up">&gt;</button>
-                        </div>
+                        <h2>查看频道信息</h2>
+                        <div id="queryChannelList"></div>
                     </div>
                     <div class="container add-channel">
                         <h2>添加频道</h2>
@@ -260,20 +264,8 @@
                 <div class="container">
                     <h1 id="issue-manager">反馈查收</h1>
                     <div class="container show-issue">
-                        <h2>
-                            查看反馈信息<a
-                                class="refresh"
-                                onclick="issueTableListener.queryTable()"
-                                >刷新</a
-                            >
-                        </h2>
-
-                        <table id="issue-table"></table>
-                        <div class="pg-swap">
-                            <button id="issue-button-dn">&lt;</button>
-                            第<span id="issue-page"></span>页
-                            <button id="issue-button-up">&gt;</button>
-                        </div>
+                        <h2>查看反馈信息</h2>
+                        <div id="queryIssueList"></div>
                     </div>
                     <div class="container del-issue">
                         <h2>删除反馈</h2>
@@ -303,6 +295,17 @@
                 "form-query-user",
                 "query-user"
             );
+            formSubmit(
+                "/manager/user/query_like_user",
+                "form-query-like-user",
+                "query-like-user",
+                (data) => {
+                    const queryLikeUserList = new UserTableRendering(
+                        "queryLikeUserList",
+                        "/manager/user"
+                    );
+                }
+            );
             formSubmit("/manager/user/add_user", "form-add-user", "add-user");
             formSubmit(
                 "/manager/user/remove_user",
@@ -314,9 +317,21 @@
                 "form-edit-user",
                 "edit-user"
             );
-            formSubmit("/manager/channel", "form-add-channel", "add-channel");
-            formSubmit("/manager/channel", "form-del-channel", "del-channel");
-            formSubmit("/manager/issue", "form-del-issue", "del-issue");
+            formSubmit(
+                "/manager/channel/add",
+                "form-add-channel",
+                "add-channel"
+            );
+            formSubmit(
+                "/manager/channel/remove",
+                "form-del-channel",
+                "del-channel"
+            );
+            formSubmit(
+                "/manager/issue/remove_issue",
+                "form-del-issue",
+                "del-issue"
+            );
         </script>
     </body>
 </html>

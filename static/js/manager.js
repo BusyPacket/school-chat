@@ -37,82 +37,81 @@ class TableRendering {
         this.queryStep = 10;
         this.tableMaxHeight = 0;
 
-        this.makeSendData = () => {
-            const formData = new FormData();
-            formData.append("start", this.queryStart);
-            formData.append("length", this.queryStep);
-            return formData;
-        };
-        this.makeButtonArea = () => {
-            const refreshElement = document.createElement("button");
-            refreshElement.textContent = "刷新";
-
-            this.queryLeftElement.innerHTML = "&lt;";
-            this.queryLeftElement.style.display = "none";
-
-            const pageElement = document.createElement("span");
-            this.setPageElementTextContent = (page) => {
-                pageElement.textContent = "第" + page + "页";
-            };
-            this.setPageElementTextContent(this.tablePage);
-
-            this.queryRightElement.innerHTML = "&gt;";
-
-            const queryLastElement = document.createElement("button");
-            queryLastElement.textContent = "最后";
-
-            const buttonAreaElement = document.createElement("div");
-            buttonAreaElement.classList.add("pg-swap");
-
-            buttonAreaElement.appendChild(refreshElement);
-            buttonAreaElement.appendChild(this.queryLeftElement);
-            buttonAreaElement.appendChild(pageElement);
-            buttonAreaElement.appendChild(this.queryRightElement);
-            buttonAreaElement.appendChild(queryLastElement);
-
-            refreshElement.addEventListener("click", () => {
-                this.fetchData("/query_list", this.makeSendData());
-            });
-
-            this.queryLeftElement.addEventListener("click", () => {
-                if (this.tablePage > 1) {
-                    this.queryStart -= this.queryStep;
-                    this.fetchData("/query_list", this.makeSendData());
-                    this.tablePage--;
-                    this.tablePageMax = false;
-
-                    this.setPageElementTextContent(this.tablePage);
-                    if (this.tablePage == 1) {
-                        this.queryLeftElement.style.display = "none";
-                    }
-                }
-            });
-
-            this.queryRightElement.addEventListener("click", () => {
-                if (!this.tablePageMax) {
-                    this.queryStart += this.queryStep;
-                    this.fetchData("/query_list", this.makeSendData());
-                    this.tablePage++;
-                    this.setPageElementTextContent(this.tablePage);
-                    this.queryLeftElement.style.display = "block";
-                }
-            });
-
-            queryLastElement.addEventListener("click", () => {
-                this.fetchData("/query_list_last", this.makeSendData());
-            });
-
-            this.maxBoxElement.appendChild(buttonAreaElement);
-        };
-
-        this.initialize = () => {
-            this.maxBoxElement.appendChild(this.tableElement);
-            this.makeButtonArea();
-            this.fetchData("/query_list", this.makeSendData());
-        };
         document.addEventListener("DOMContentLoaded", () => {
             this.initialize(); // 在DOM加载完成后运行初始化逻辑
         });
+    }
+    makeButtonArea() {
+        const refreshElement = document.createElement("button");
+        refreshElement.textContent = "刷新";
+
+        this.queryLeftElement.innerHTML = "&lt;";
+        this.queryLeftElement.style.display = "none";
+
+        const pageElement = document.createElement("span");
+        this.setPageElementTextContent = (page) => {
+            pageElement.textContent = "第" + page + "页";
+        };
+        this.setPageElementTextContent(this.tablePage);
+
+        this.queryRightElement.innerHTML = "&gt;";
+
+        const queryLastElement = document.createElement("button");
+        queryLastElement.textContent = "最后";
+
+        const buttonAreaElement = document.createElement("div");
+        buttonAreaElement.classList.add("pg-swap");
+
+        buttonAreaElement.appendChild(refreshElement);
+        buttonAreaElement.appendChild(this.queryLeftElement);
+        buttonAreaElement.appendChild(pageElement);
+        buttonAreaElement.appendChild(this.queryRightElement);
+        buttonAreaElement.appendChild(queryLastElement);
+
+        refreshElement.addEventListener("click", () => {
+            this.fetchData("/query_list", this.makeSendData());
+        });
+
+        this.queryLeftElement.addEventListener("click", () => {
+            if (this.tablePage > 1) {
+                this.queryStart -= this.queryStep;
+                this.fetchData("/query_list", this.makeSendData());
+                this.tablePage--;
+                this.tablePageMax = false;
+
+                this.setPageElementTextContent(this.tablePage);
+                if (this.tablePage == 1) {
+                    this.queryLeftElement.style.display = "none";
+                }
+            }
+        });
+
+        this.queryRightElement.addEventListener("click", () => {
+            if (!this.tablePageMax) {
+                this.queryStart += this.queryStep;
+                this.fetchData("/query_list", this.makeSendData());
+                this.tablePage++;
+                this.setPageElementTextContent(this.tablePage);
+                this.queryLeftElement.style.display = "block";
+            }
+        });
+
+        queryLastElement.addEventListener("click", () => {
+            this.fetchData("/query_list_last", this.makeSendData());
+        });
+
+        this.maxBoxElement.appendChild(buttonAreaElement);
+    }
+    initialize() {
+        this.maxBoxElement.appendChild(this.tableElement);
+        this.makeButtonArea();
+        this.fetchData("/query_list", this.makeSendData());
+    }
+    makeSendData() {
+        const formData = new FormData();
+        formData.append("start", this.queryStart);
+        formData.append("length", this.queryStep);
+        return formData;
     }
     fetchData(subUrl, sendData) {
         fetch(this.rootUrl + subUrl, {
@@ -179,24 +178,21 @@ class TableRendering {
         }
     }
 }
+class UserTableRendering extends TableRendering() {
+    constructor(boxId, rootUrl) {
+        super(boxId, rootUrl);
+        this.queryStep = 9999;
+    }
+    initialize() {
+        this.maxBoxElement.appendChild(this.tableElement);
+        this.makeButtonArea();
+        this.fetchData("/query_like_user", this.makeSendData());
+    }
+}
+
 const queryUserList = new TableRendering("queryUserList", "/manager/user");
-
-// const channelTableListener = new TableEventListener(
-//     "/manager/channel",
-//     "queryChannelTable",
-//     "channel-table",
-//     "channel-page",
-//     "channel-button-up",
-//     "channel-button-dn"
-// );
-// channelTableListener.addEventListeners();
-
-// const issueTableListener = new TableEventListener(
-//     "/manager/issue",
-//     "queryIssueTable",
-//     "issue-table",
-//     "issue-page",
-//     "issue-button-up",
-//     "issue-button-dn"
-// );
-// issueTableListener.addEventListeners();
+const queryChannelList = new TableRendering(
+    "queryChannelList",
+    "/manager/channel"
+);
+const queryIssueList = new TableRendering("queryIssueList", "/manager/issue");

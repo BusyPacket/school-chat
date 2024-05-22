@@ -200,7 +200,9 @@ def manager_editUser(editType, inputData, userId):
     db.close_connection()
     return msg
 
-
+def table_response(data):
+        data = Response(json.dumps(data, sort_keys=False), mimetype='application/json')
+        return data
 
 # 登录注册模块
 @app_user_mgr.route('/login/handle', methods=['POST'])
@@ -257,60 +259,55 @@ def personal_center():
         logger.warning(f"用户{username}在个人中心发送了未知表单类型")
         
 
-# 管理模块
+# 用户管理
 @app_user_mgr.route('/manager/user/<action>', methods=['POST'])
 @login_required
 @state_check_required
 @check_access('admins')
 def manager(action):
-    def delPassword(userinfo):
+    def delete_password_in_info(userinfo):
         if userinfo:
             userinfo.pop('password')
         return userinfo
-        
+
     if action == "query_list":
         start = int(request.form['start'])
         length = int(request.form['length'])
         db = DBManager()
-        userList = db.query_user_table(start, length)
+        user_list = db.query_user_table(start, length)
         db.close_connection()
-        response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
-        return response
+        return table_response(user_list)
 
     elif action == "query_list_last":
         length = int(request.form['length'])
         db = DBManager()
-        userList = db.query_user_table_last(length)
+        user_list = db.query_user_table_last(length)
         db.close_connection()
-        response = Response(json.dumps(userList, sort_keys=False), mimetype='application/json')
-        return response
-
-    #form_type = request.form['form_type']
+        return table_response(user_list)
 
     elif action == "query_user":
         db = DBManager()
         userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
-        db.close_connection()
-        userinfo = delPassword(userinfo)
+        db.close_connection()   
         if userinfo == None:
             userinfo = {
             "msg": "该用户不存在"
         }
-        response = Response(json.dumps(userinfo, sort_keys=False), mimetype='application/json')
-        return response
+        userinfo = delete_password_in_info(userinfo)
+        return table_response(userinfo)
 
+    elif action == "query_like_user":
+        db = DBManager()
+        result = db.query_user_like_data('userinfo', 'username', request.form['username'])
+        db.close_connection()   
+        
+        return table_response(result)
 
     elif action == "add_user":
-        username = request.form['username']
-        password = request.form['password']
-        password_again = request.form['password-again']
-        state = request.form['state']
-        admin = request.form['admin']
-        result = register(username, password, password_again, state, admin)
+        result = register(request.form['username'], request.form['password'], request.form['password-again'], request.form['state'], request.form['admin'])
         return jsonify({'msg': result})
 
-
-    elif form_type == 'remove-user':
+    elif action == 'remove_user':
         db = DBManager()
         userinfo = db.query_user_data('userinfo', 'id', request.form['user-id'])
         if userinfo:
@@ -323,7 +320,7 @@ def manager(action):
         db.close_connection()
         return jsonify({'msg': msg})
 
-    elif form_type == 'edit-user':
+    elif action == 'edit_user':
         userId = request.form['user-id']
         editType = request.form['edit-user-radio']
         data = request.form['value']
@@ -334,26 +331,30 @@ def manager(action):
         return jsonify({'msg': '非法操作！未知的操作类型'})
 
 
-# 管理模块
-@app_user_mgr.route('/manager/issue', methods=['POST'])
+# 用户反馈管理
+@app_user_mgr.route('/manager/issue/<action>', methods=['POST'])
 @login_required
 @state_check_required
 @check_access('admins')
-def issue_collect():
-    form_type = request.form['form_type']
-
-    if form_type == 'queryIssueTable':
+def issue_collect(action):
+    if action == 'query_list':
         start = int(request.form['start'])
         length = int(request.form['length'])
 
         db = DBManager()
-        issueList = db.query_issue_table(start, length)
+        issue_list = db.query_issue_table(start, length)
         db.close_connection()
 
-        response = Response(json.dumps(issueList, sort_keys=False), mimetype='application/json')
-        return response
+        return table_response(issue_list)
 
-    elif form_type == 'del-issue':
+    elif action == "query_list_last":
+        length = int(request.form['length'])
+        db = DBManager()
+        issue_list = db.query_issue_table_last(length)
+        db.close_connection()
+        return table_response(issue_list)
+
+    elif action == 'remove_issue':
         issueId = request.form['issue-id']
         db = DBManager()
         result = db.delete_data('issue_list', issueId)

@@ -68,7 +68,7 @@ class DBManager:
         return list_dic_userinfos
 
     def query_user_table_last(self, length):
-        query = f" SELECT * FROM userinfo ORDER BY id DESC LIMIT ?"
+        query = f"SELECT * FROM userinfo ORDER BY id DESC LIMIT ?"
         self.cursor.execute(query, (length,))
         list_tup_userinfos = self.cursor.fetchall()  # 使用 fetchall() 来获取所有结果行
         # 对结果进行升序排序，假设id是第一列
@@ -84,20 +84,29 @@ class DBManager:
             list_dic_userinfos.append(dic_userinfo)
         return list_dic_userinfos
 
-
-    def query_issue_table(self, start, length):
-        query = f"SELECT * FROM issue_list LIMIT {start}, {length}"
-        self.cursor.execute(query)
-        list_tup_issues = self.cursor.fetchall()
-        list_dic_issues = []
-        for i in list_tup_issues:
+    def handle_issue_table_data(self, tup):
+        tup = sorted(tup, key=lambda x: x[0]) # 对结果进行升序排序，假设id是第一列
+        dic = []
+        for i in tup:
             dic_issue = {}
             dic_issue['问题id'] = i[0]
             dic_issue['用户名'] = i[1]
             dic_issue['提交时间'] = i[2]
             dic_issue['反馈内容'] = i[3]
-            list_dic_issues.append(dic_issue)
-        return list_dic_issues
+            dic.append(dic_issue)
+        return dic
+
+    def query_issue_table(self, start, length):
+        SQL = f"SELECT * FROM issue_list LIMIT ?, ?"
+        self.cursor.execute(SQL, (start, length,))
+        tup = self.cursor.fetchall()
+        return self.handle_issue_table_data(tup)
+
+    def query_issue_table_last(self, length):
+        SQL = f"SELECT * FROM issue_list ORDER BY id DESC LIMIT ?"
+        self.cursor.execute(SQL, (length,))
+        tup = self.cursor.fetchall()
+        return self.handle_issue_table_data(tup)
 
     def query_user_data(self, table_name, field_name, value):
         query = f"SELECT * FROM {table_name} WHERE {field_name} = ?"
@@ -116,6 +125,21 @@ class DBManager:
         else:
             return None
 
+    def query_user_like_data(self, table_name, field_name, value):
+        query = f"SELECT * FROM {table_name} WHERE {field_name} LIKE ?"
+        self.cursor.execute(query, (f'%{value}%',))
+        list_tup_userinfos = self.cursor.fetchall()
+        list_dic_userinfos = []
+        for i in list_tup_userinfos:
+            dic_userinfo = {}
+            dic_userinfo['用户id'] = i[0]
+            dic_userinfo['用户名'] = i[1]
+            dic_userinfo['状态'] = i[3]
+            dic_userinfo['最后登录时间'] = i[4]
+            dic_userinfo['属组'] = i[5].split(',')
+            list_dic_userinfos.append(dic_userinfo)
+        return list_dic_userinfos
+        
     def query_user_note_list(self, user_uuid):
         sql = f"SELECT note_name,note_id FROM note_list WHERE user_uuid = ?"
         self.cursor.execute(sql, (user_uuid,))

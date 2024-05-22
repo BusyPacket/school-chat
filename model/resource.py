@@ -1,12 +1,12 @@
 from urllib.parse import quote
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, send_file, abort
 from flask_login import login_required
 from model.decorator import state_check_required
 import os
 
 app_resource = Blueprint("app_resource", __name__)
 
-STATION_PATH = "data/resource"
+STATION_PATH = os.path.join(os.getcwd(), 'data/resource')
 
 # 资源站信息返回 API
 @app_resource.route('/resource_list', methods=['POST'])
