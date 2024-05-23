@@ -265,11 +265,6 @@ def personal_center():
 @state_check_required
 @check_access('admins')
 def manager(action):
-    def delete_password_in_info(userinfo):
-        if userinfo:
-            userinfo.pop('password')
-        return userinfo
-
     if action == "query_list":
         start = int(request.form['start'])
         length = int(request.form['length'])
@@ -286,29 +281,30 @@ def manager(action):
         return table_response(user_list)
 
     elif action == "query_user":
-        db = DBManager()
-        userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
-        db.close_connection()   
-        if userinfo == None:
-            userinfo = {
-            "msg": "该用户不存在"
-        }
-        userinfo = delete_password_in_info(userinfo)
-        return table_response(userinfo)
+        if request.form['username'] is not None:
+            db = DBManager()
+            userinfo = db.query_user_data('userinfo', 'username', request.form['username'])
+            db.close_connection()   
+
+            if userinfo == None:        
+                return {"msg": "该用户不存在"}
+            userinfo.pop('password')
+            return table_response(userinfo)
 
     elif action == "fuzzy_query_user":
-        start = 0
-        length = 10
-        try:
-            start = int(request.form['start'])
-            length = int(request.form['length'])
-        except:
-            pass
-       
+        like_username = str(request.form['username'])
+        start = request.form.get('start')
+        length = request.form.get('length')
+        if start is not None and length is not None:
+            start = int(start)
+            length = int(length)
+        else:
+            start = 0
+            length = 10
+        
         db = DBManager()
-        result = db.fuzzy_query_user(request.form['username'], start, length)
+        result = db.fuzzy_query_user(like_username, start, length)
         db.close_connection()
-        print(result)
         return table_response(result)
 
     elif action == "add_user":

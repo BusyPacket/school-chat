@@ -33,9 +33,44 @@ document.addEventListener("DOMContentLoaded", (event) => {
     join_channel("public");
     show_channel_name.textContent = "公共";
 
-    // 回到底部按钮
-    window.toButtom = function () {
-        msgWindowElement.scrollTop = msgWindowElement.scrollHeight;
+    const msg_window = document.getElementById("msg_window");
+    msg_window.onscroll = function () {
+        const currentHeight = msg_window.scrollTop;
+        const maxScrollHeight =
+            msg_window.scrollHeight - msg_window.clientHeight;
+
+        // 滚动条距离底部超过300px就显示
+        if (maxScrollHeight - currentHeight > 300) {
+            document.getElementById("back_bottom").style.display = "block";
+        } else {
+            document.getElementById("back_bottom").style.display = "none";
+        }
+    };
+
+    window.scrollToBottomOfElement = function (elementId) {
+        const element = document.getElementById(elementId);
+        if (!element) {
+            console.log("Element with ID " + elementId + " not found.");
+            return;
+        }
+
+        const maxScrollTop = element.scrollHeight - element.clientHeight;
+        let currentScrollTop = element.scrollTop;
+        let speed =
+            (maxScrollTop - currentScrollTop) / 10 > 100
+                ? (maxScrollTop - currentScrollTop) / 10
+                : 100;
+
+        function scrollStep() {
+            element.scrollTop += speed;
+            currentScrollTop = element.scrollTop;
+
+            if (currentScrollTop < maxScrollTop) {
+                setTimeout(scrollStep, 30);
+            }
+        }
+
+        scrollStep();
     };
 
     // enter 绑定
@@ -207,7 +242,7 @@ class SocketIo {
                 this.addUserMsgEntity(msg);
             }
             this.addSystemMsgEntity("以上是历史消息");
-            msgWindowElement.scrollTop = msgWindowElement.scrollHeight; // 滚动到最底部
+            msgWindowElement.scrollTop = msgWindowElement.scrollHeight;
         });
         this.socket.on("message", (msg) => {
             this.addUserMsgEntity(msg);

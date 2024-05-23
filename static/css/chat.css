@@ -1,6 +1,10 @@
 .left p {
     text-align: center;
 }
+.left ul {
+    height: 70%;
+    overflow-y: auto;
+}
 .left_title {
     width: 90%;
     border-top: 3px solid #ccc;
@@ -17,9 +21,8 @@
     font-size: 18px;
 }
 .left .channel_list {
-    border-bottom: 3px solid #ccc;
+    height: 30%;
 }
-
 .left .channel_list li:hover {
     background-color: #eee;
     box-shadow: inset 1px 1px 6px rgba(255, 255, 255, 0.1),
@@ -135,27 +138,6 @@
 .msg_window .msg img:last-child {
     border-bottom: none;
 }
-/*滚动条样式*/
-.msg_window::-webkit-scrollbar,
-.left::-webkit-scrollbar {
-    width: 4px;
-}
-.msg_window::-webkit-scrollbar-thumb,
-.left::-webkit-scrollbar-thumb {
-    border-radius: 10px;
-    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-    background: rgba(0, 0, 0, 0.2);
-}
-.msg_window::-webkit-scrollbar-track,
-.left::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.1);
-}
-.msg_window::-webkit-scrollbar-corner,
-.left::-webkit-scrollbar-corner {
-    border-radius: 5px;
-}
 
 /* code scorll */
 .msg_code::-webkit-scrollbar {
@@ -176,6 +158,7 @@
 }
 .send_box {
     padding: 5px;
+    position: relative;
 }
 .input_area {
     font-family: "微软雅黑";
@@ -189,6 +172,13 @@
     outline: none;
     color: #444;
     resize: vertical;
+}
+.icon_bottom {
+    width: 30px;
+    height: 30px;
+    position: absolute;
+    top: -70px;
+    right: 20px;
 }
 .button_area {
     display: flex;

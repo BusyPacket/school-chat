@@ -76,6 +76,7 @@ body {
         left: 0;
         top: 0;
         width: 300px;
+        height: calc(100% - 30px);
         background: linear-gradient(
             to bottom right,
             rgb(195, 236, 230),

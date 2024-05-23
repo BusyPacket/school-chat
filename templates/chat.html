@@ -25,17 +25,19 @@
         <div class="main">
             <div class="box left" id="left_menu">
                 <p>连接状态：<span id="websocket_status"></span></p>
-                <h3 class="left_title">在线列表</h3>
-                <ul id="chat_online_list"></ul>
                 <h3 class="left_title">频道列表</h3>
-                <ul class="channel_list" id="channel_list"></ul>
-                <button class="to-buttom" type="button" onclick="toButtom()">
-                    回到底部
-                </button>
+                <ul class="channel_list y-scroll" id="channel_list"></ul>
+                <h3 class="left_title">在线列表</h3>
+                <ul class="y-scroll" id="chat_online_list"></ul>
             </div>
             <div class="box right">
-                <div class="msg_window" id="msg_window"></div>
+                <div class="msg_window y-scroll" id="msg_window"></div>
                 <div class="send_box box">
+                    <div
+                        class="icon_bottom box"
+                        id="back_bottom"
+                        onclick="scrollToBottomOfElement('msg_window');"
+                    ></div>
                     <textarea class="input_area" id="msg_in"></textarea>
                     <div class="button_area">
                         <div id="input_num" class="input-num">1</div>
@@ -83,6 +85,7 @@
         <script>
             // svg 加载
             fetchAndSetIcon("icon_chat.svg", "icon_chat", "");
+            fetchAndSetIcon("icon_bottom.svg", "icon_bottom", "回到顶部");
             fetchAndSetIcon("icon_exit.svg", "icon_exit", "退出");
             fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
             fetchAndSetIcon("icon_code.svg", "icon_code", "代码块");

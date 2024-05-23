@@ -17,9 +17,14 @@
                 <div class="icon_set"></div>
                 <h1>管理</h1>
             </div>
-            <a href="/index">
-                <div class="icon_exit"></div>
-            </a>
+            <div class="area">
+                <a href="{{ url_for('index_html') }}">
+                    <div class="icon_exit"></div>
+                </a>
+                <button id="menu_display_button" type="button">
+                    <div class="icon_menu"></div>
+                </button>
+            </div>
         </div>
         <div class="main">
             <ul class="box left" id="left_menu">
@@ -288,7 +293,8 @@
         <script>
             // svg 加载
             fetchAndSetIcon("icon_set.svg", "icon_set", "");
-            fetchAndSetIcon("icon_exit.svg", "icon_exit", "");
+            fetchAndSetIcon("icon_menu.svg", "icon_menu", "菜单");
+            fetchAndSetIcon("icon_exit.svg", "icon_exit", "返回");
 
             // ajax 请求
             formSubmit(
@@ -306,7 +312,7 @@
                         "/manager/user"
                     );
                     const username =
-                        document.getElementById("like-query-input");
+                        document.getElementById("like-query-input").value;
                     queryLikeUserList.initialize(username);
                     queryLikeUserList.refreshTable(data);
                 }

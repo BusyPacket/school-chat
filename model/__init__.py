@@ -32,7 +32,6 @@ def create_app(debug=True):
 
     from model.utils import User, make_file_name, get_timestamp, check_ip_range
     from model.decorator import state_check_required, check_access
-    from model.log import logger
     from model.db_mgr import DBManager
     from model.user_mgr import app_user_mgr
     from model.config_mgr import config_mgr

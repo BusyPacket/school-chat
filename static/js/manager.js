@@ -28,6 +28,8 @@ class TableRendering {
     constructor(boxId, rootUrl) {
         this.maxBoxElement = document.getElementById(boxId);
         this.tableElement = document.createElement("table");
+        this.buttonAreaElement = document.createElement("div");
+        this.buttonAreaElement.classList.add("pg-swap");
         this.queryLeftElement = document.createElement("button");
         this.queryRightElement = document.createElement("button");
         this.rootUrl = rootUrl;
@@ -59,14 +61,11 @@ class TableRendering {
         const queryLastElement = document.createElement("button");
         queryLastElement.textContent = "最后";
 
-        const buttonAreaElement = document.createElement("div");
-        buttonAreaElement.classList.add("pg-swap");
-
-        buttonAreaElement.appendChild(refreshElement);
-        buttonAreaElement.appendChild(this.queryLeftElement);
-        buttonAreaElement.appendChild(pageElement);
-        buttonAreaElement.appendChild(this.queryRightElement);
-        buttonAreaElement.appendChild(queryLastElement);
+        this.buttonAreaElement.appendChild(refreshElement);
+        this.buttonAreaElement.appendChild(this.queryLeftElement);
+        this.buttonAreaElement.appendChild(pageElement);
+        this.buttonAreaElement.appendChild(this.queryRightElement);
+        this.buttonAreaElement.appendChild(queryLastElement);
 
         refreshElement.addEventListener("click", () => {
             this.fetchData("/query_list", this.makeSendData());
@@ -100,7 +99,15 @@ class TableRendering {
             this.fetchData("/query_list_last", this.makeSendData());
         });
 
-        this.maxBoxElement.appendChild(buttonAreaElement);
+        this.maxBoxElement.appendChild(this.buttonAreaElement);
+    }
+    removeButtonArea() {
+        if (this.buttonAreaElement) {
+            this.maxBoxElement.removeChild(this.buttonAreaElement);
+            this.buttonAreaElement = null;
+        } else {
+            console.log("Button area does not exist.");
+        }
     }
     initialize() {
         this.maxBoxElement.appendChild(this.tableElement);
@@ -126,6 +133,18 @@ class TableRendering {
     }
     refreshTable(data) {
         this.tableElement.innerHTML = "";
+        if (data.length == 0) {
+            const td = document.createElement("td");
+            td.style.textAlign = "center";
+            td.textContent = "查询结果为空";
+            const tr = document.createElement("tr");
+            tr.appendChild(td);
+            this.tableElement.appendChild(tr);
+            // this.removeButtonArea();
+            this.buttonAreaElement.innerHTML = "";
+            return;
+        }
+
         let columnNum = 0;
         this.makeTableHead = () => {
             const tr = document.createElement("tr");
@@ -194,12 +213,9 @@ class UserTableRendering extends TableRendering {
 
         this.queryRightElement.innerHTML = "&gt;";
 
-        const buttonAreaElement = document.createElement("div");
-        buttonAreaElement.classList.add("pg-swap");
-
-        buttonAreaElement.appendChild(this.queryLeftElement);
-        buttonAreaElement.appendChild(pageElement);
-        buttonAreaElement.appendChild(this.queryRightElement);
+        this.buttonAreaElement.appendChild(this.queryLeftElement);
+        this.buttonAreaElement.appendChild(pageElement);
+        this.buttonAreaElement.appendChild(this.queryRightElement);
 
         this.queryLeftElement.addEventListener("click", () => {
             if (this.tablePage > 1) {
@@ -207,7 +223,6 @@ class UserTableRendering extends TableRendering {
                 this.fetchData("/fuzzy_query_user", this.makeSendData());
                 this.tablePage--;
                 this.tablePageMax = false;
-                console.log(this.tablePage);
 
                 this.setPageElementTextContent(this.tablePage);
                 if (this.tablePage == 1) {
@@ -223,11 +238,11 @@ class UserTableRendering extends TableRendering {
                 this.tablePage++;
                 this.setPageElementTextContent(this.tablePage);
                 this.queryLeftElement.style.display = "block";
-                console.log(this.tablePage);
             }
         });
-        this.maxBoxElement.appendChild(buttonAreaElement);
+        this.maxBoxElement.appendChild(this.buttonAreaElement);
     }
+
     makeSendData() {
         const formData = new FormData();
         formData.append("username", this.username);

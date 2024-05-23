@@ -78,7 +78,7 @@ class DBManager:
         return self.handle_user_table_data(tup)
 
     def fuzzy_query_user(self, value, start, length):
-        SQL = f"SELECT * FROM userinfo WHERE username LIKE ? LIMIT ?, ?"
+        SQL = "SELECT * FROM userinfo WHERE username LIKE ? LIMIT ?, ?"
         self.cursor.execute(SQL, (f'%{value}%', start, length,))
         tup = self.cursor.fetchall()
         return self.handle_user_table_data(tup)
