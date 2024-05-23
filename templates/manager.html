@@ -53,6 +53,7 @@
                         <form id="form-query-like-user">
                             <div>
                                 <input
+                                    id="like-query-input"
                                     type="text"
                                     placeholder="用户名"
                                     name="username"
@@ -304,7 +305,10 @@
                         "queryLikeUserList",
                         "/manager/user"
                     );
-                    queryLikeUserList.initialize(data);
+                    const username =
+                        document.getElementById("like-query-input");
+                    queryLikeUserList.initialize(username);
+                    queryLikeUserList.refreshTable(data);
                 }
             );
             formSubmit("/manager/user/add_user", "form-add-user", "add-user");

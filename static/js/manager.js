@@ -182,18 +182,64 @@ class UserTableRendering extends TableRendering {
     constructor(boxId, rootUrl) {
         super(boxId, rootUrl);
     }
-    initialize(data) {
+    makeButtonArea() {
+        this.queryLeftElement.innerHTML = "&lt;";
+        this.queryLeftElement.style.display = "none";
+
+        const pageElement = document.createElement("span");
+        this.setPageElementTextContent = (page) => {
+            pageElement.textContent = "第" + page + "页";
+        };
+        this.setPageElementTextContent(this.tablePage);
+
+        this.queryRightElement.innerHTML = "&gt;";
+
+        const buttonAreaElement = document.createElement("div");
+        buttonAreaElement.classList.add("pg-swap");
+
+        buttonAreaElement.appendChild(this.queryLeftElement);
+        buttonAreaElement.appendChild(pageElement);
+        buttonAreaElement.appendChild(this.queryRightElement);
+
+        this.queryLeftElement.addEventListener("click", () => {
+            if (this.tablePage > 1) {
+                this.queryStart -= this.queryStep;
+                this.fetchData("/fuzzy_query_user", this.makeSendData());
+                this.tablePage--;
+                this.tablePageMax = false;
+                console.log(this.tablePage);
+
+                this.setPageElementTextContent(this.tablePage);
+                if (this.tablePage == 1) {
+                    this.queryLeftElement.style.display = "none";
+                }
+            }
+        });
+
+        this.queryRightElement.addEventListener("click", () => {
+            if (!this.tablePageMax) {
+                this.queryStart += this.queryStep;
+                this.fetchData("/fuzzy_query_user", this.makeSendData());
+                this.tablePage++;
+                this.setPageElementTextContent(this.tablePage);
+                this.queryLeftElement.style.display = "block";
+                console.log(this.tablePage);
+            }
+        });
+        this.maxBoxElement.appendChild(buttonAreaElement);
+    }
+    makeSendData() {
+        const formData = new FormData();
+        formData.append("username", this.username);
+        formData.append("start", this.queryStart);
+        formData.append("length", this.queryStep);
+        return formData;
+    }
+    initialize(username) {
         this.maxBoxElement.innerHTML = "";
-        if (data["state"] === "error") {
-            const p = document.createElement("p");
-            p.style.color = "red";
-            p.textContent = data["msg"];
-            this.maxBoxElement.appendChild(p);
-        } else {
-            data = data["msg"];
-            this.maxBoxElement.appendChild(this.tableElement);
-            this.refreshTable(data);
-        }
+        this.maxBoxElement.appendChild(this.tableElement);
+        this.makeButtonArea();
+        this.username = username;
     }
 }
 

@@ -297,14 +297,19 @@ def manager(action):
         return table_response(userinfo)
 
     elif action == "fuzzy_query_user":
-        max_result = 100 # 模糊查询最多允许返回几条记录 
+        start = 0
+        length = 10
+        try:
+            start = int(request.form['start'])
+            length = int(request.form['length'])
+        except:
+            pass
+       
         db = DBManager()
-        result = db.fuzzy_query_user(request.form['username'], max_result)
+        result = db.fuzzy_query_user(request.form['username'], start, length)
         db.close_connection()
-        if not result:
-            return jsonify({"state": "error", "msg": f"查询结果超过{max_result}条记录，请再具体些！"})
-        
-        return jsonify({"state": "success", "msg": result})
+        print(result)
+        return table_response(result)
 
     elif action == "add_user":
         result = register(request.form['username'], request.form['password'], request.form['password-again'], request.form['state'], request.form['admin'])
