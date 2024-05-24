@@ -82,6 +82,13 @@
     font-weight: normal;
     color: grey;
 }
+.msg_window .msg .msg_reply {
+    cursor: pointer;
+}
+.msg_window .msg .msg_reply:hover {
+    color: #000;
+}
+
 .msg_code {
     padding: 10px;
     background-color: rgb(26, 27, 38);
@@ -159,6 +166,23 @@
 .send_box {
     padding: 5px;
     position: relative;
+}
+.quote-message {
+    width: calc(100% - 22px);
+    height: 20px;
+    position: absolute;
+    top: -50px;
+    left: 0;
+    background-color: rgba(255, 255, 255, 1);
+    display: none;
+}
+.quote-message .undo {
+    padding-left: 30px;
+    cursor: pointer;
+    color: grey;
+}
+.quote-message .undo:hover {
+    color: red;
 }
 .input_area {
     font-family: "微软雅黑";

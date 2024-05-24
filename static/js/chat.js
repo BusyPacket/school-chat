@@ -1,15 +1,29 @@
 // 全局常量
 const msgWindowElement = document.getElementById("msg_window");
 const input = document.getElementById("msg_in");
+input.quoteMessageId = "";
 const inputCharNumElement = document.getElementById("input_num");
+const quotoMsgElement = document.getElementById("quoteMessage");
 const maxInputCharNum = 2000;
 const defaultInputChar = "字数: 0/" + maxInputCharNum;
 
 // 全局变量
 let my_socket = null;
 
+function clear_input() {
+    input.value = "";
+    input.quoteMessageId = "";
+    quotoMsgElement.style.display = "none";
+    quotoMsgElement.innerHTML = "";
+}
+function clear_input_quto_msg() {
+    input.quoteMessageId = "";
+    quotoMsgElement.style.display = "none";
+    quotoMsgElement.innerHTML = "";
+}
 // 初始化
 document.addEventListener("DOMContentLoaded", (event) => {
+    document.getElementById("back_bottom").style.display = "none";
     const show_channel_name = document.getElementById("channel");
     // 房间获取
     fetch("/chat/get_channels")
@@ -21,8 +35,10 @@ document.addEventListener("DOMContentLoaded", (event) => {
                 list_node.textContent = channel.channel_name + "频道";
                 list_node.onclick = () => {
                     show_channel_name.textContent = channel.channel_name;
+                    clear_input();
                     join_channel(channel.namespace);
-                    document.getElementById("msg_in").value = "";
+                    document.getElementById("back_bottom").style.display =
+                        "none";
                 };
                 channels_list.appendChild(list_node);
             }
@@ -33,11 +49,11 @@ document.addEventListener("DOMContentLoaded", (event) => {
     join_channel("public");
     show_channel_name.textContent = "公共";
 
-    const msg_window = document.getElementById("msg_window");
-    msg_window.onscroll = function () {
-        const currentHeight = msg_window.scrollTop;
+    // 回到底部按钮显示
+    msgWindowElement.onscroll = function () {
+        const currentHeight = msgWindowElement.scrollTop;
         const maxScrollHeight =
-            msg_window.scrollHeight - msg_window.clientHeight;
+            msgWindowElement.scrollHeight - msgWindowElement.clientHeight;
 
         // 滚动条距离底部超过300px就显示
         if (maxScrollHeight - currentHeight > 300) {
@@ -47,6 +63,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
         }
     };
 
+    // 回到底部按钮功能
     window.scrollToBottomOfElement = function (elementId) {
         const element = document.getElementById(elementId);
         if (!element) {
@@ -122,22 +139,24 @@ function join_channel(channel) {
     }
     msgWindowElement.innerHTML = "";
     my_socket = new SocketIo(channel);
+    input.focus();
 }
 
 // 文字发送处理
 window.send = function () {
     // 消息不为空才会发送到后端
-    if (!my_socket.socket.connected || !msg_in.value.trim()) return;
-    if (msg_in.value.length > maxInputCharNum) {
+    if (!my_socket.socket.connected || !input.value.trim()) return;
+    if (input.value.length > maxInputCharNum) {
         alert("字数超出限制");
         return;
     }
     const data = {
         send_type: inputTextMsgMode.mode ? "code" : "text",
-        message: msg_in.value,
+        message: input.value,
+        quote_msg_id: input.quoteMessageId,
     };
     my_socket.send(JSON.stringify(data));
-    msg_in.value = ""; // 发送完就清空聊天窗口
+    clear_input();
     inputCharNumElement.textContent = `字数: 0/${maxInputCharNum}`;
 };
 
@@ -186,7 +205,6 @@ class SocketIo {
         this.socket = io.connect(this.url);
         this.statusElement = document.getElementById("websocket_status");
         this.onlineListElement = document.getElementById("chat_online_list");
-
         this.socket.on("connect", () => {
             // 官方不建议在这里写代码
         });
@@ -248,14 +266,9 @@ class SocketIo {
             this.addUserMsgEntity(msg);
         });
     }
-    addSystemMsgEntity(message) {
-        const msgElement = new SysMsg(message);
-        msgWindowElement.appendChild(msgElement.container);
-    }
-    addUserMsgEntity(message) {
-        message = JSON.parse(message);
+    makeUserMsg(message) {
         let msgElement = null;
-        switch (message.data_type) {
+        switch (message.msg_type) {
             case "text":
                 msgElement = new TextMsg(message);
                 break;
@@ -271,6 +284,15 @@ class SocketIo {
             default:
                 msgElement = new TextMsg(message);
         }
+        return msgElement;
+    }
+    addSystemMsgEntity(message) {
+        const msgElement = new SysMsg(message);
+        msgWindowElement.appendChild(msgElement.container);
+    }
+    addUserMsgEntity(message) {
+        message = JSON.parse(message);
+        const msgElement = this.makeUserMsg(message);
         msgWindowElement.appendChild(msgElement.container);
     }
     send(data) {
@@ -299,6 +321,11 @@ class Msg {
         senderIp.classList.add("msg_send_time");
         senderIp.textContent = "(" + msg.sender_ip + ")";
 
+        const reply = document.createElement("a");
+        reply.classList.add("msg_send_time");
+        reply.classList.add("msg_reply");
+        reply.textContent = "回复";
+
         const send_time = document.createElement("span");
         send_time.classList.add("msg_send_time");
         send_time.textContent = timestampToTime(msg.send_time);
@@ -308,10 +335,74 @@ class Msg {
         sender.textContent = msg.sender;
         sender.appendChild(senderIp);
         sender.appendChild(send_time);
+        sender.appendChild(reply);
+
+        reply.addEventListener("click", function () {
+            clear_input_quto_msg();
+            input.focus();
+            input.quoteMessageId = msg.uuid;
+            quotoMsgElement.style.display = "block";
+            const qMsg = document.createElement("p");
+            qMsg.style.display = "inline";
+            qMsg.textContent = msg.sender + " : ";
+            if (msg.msg_type === "img" || msg.msg_type === "file") {
+                qMsg.textContent += "图片/文件";
+            } else {
+                qMsg.textContent += msg.data.slice(0, 10) + "...";
+            }
+
+            quotoMsgElement.appendChild(qMsg);
+            const undo = document.createElement("p");
+            undo.classList.add("undo");
+            undo.textContent = "取消引用";
+            undo.style.display = "inline";
+            quotoMsgElement.appendChild(undo);
+            undo.onclick = () => {
+                clear_input_quto_msg();
+            };
+        });
 
         this.container = document.createElement("div");
         this.container.classList.add("msg");
         this.container.appendChild(sender);
+        this.container.setAttribute("id", msg.uuid);
+
+        if (msg.msg_type === "text" || msg.msg_type === "code") {
+            const quoteMsgId = msg.quote_msg_id;
+            if (quoteMsgId) {
+                const old_msg = document.getElementById(quoteMsgId);
+                if (old_msg == null) {
+                    const lostMSg = document.createElement("div");
+                    lostMSg.classList.add("msg");
+                    lostMSg.style.backgroundColor = "rgba(255, 0, 0, 0.1)";
+                    lostMSg.style.borderRadius = "10px";
+                    lostMSg.textContent = "被引用的消息太久远，无法显示";
+                    this.container.appendChild(lostMSg);
+                } else {
+                    const clone = old_msg.cloneNode(true);
+                    clone.style.backgroundColor = "rgba(0, 0, 0, 0.05)";
+                    clone.style.borderRadius = "10px";
+                    clone.id = "";
+                    function remove_replay() {
+                        const msgSenders =
+                            clone.getElementsByClassName("msg_sender");
+                        for (let i = 0; i < msgSenders.length; i++) {
+                            const aTags =
+                                msgSenders[i].getElementsByTagName("a");
+                            while (aTags.length > 0) {
+                                aTags[0].parentNode.removeChild(aTags[0]);
+                            }
+                        }
+                    }
+                    const sub = clone.getElementsByClassName("msg");
+                    if (sub.length != 0) {
+                        clone.removeChild(sub[0]);
+                    }
+                    remove_replay();
+                    this.container.appendChild(clone);
+                }
+            }
+        }
     }
 }
 
@@ -321,7 +412,8 @@ class TextMsg extends Msg {
 
         const text = document.createElement("p");
         text.classList.add("text");
-        text.innerHTML = msg.data.replace(/\n/g, "<br>");
+        text.style.whiteSpace = "pre";
+        text.textContent = msg.data;
         this.container.appendChild(text);
     }
 }
@@ -329,20 +421,15 @@ class TextMsg extends Msg {
 class CodeMsg extends Msg {
     constructor(msg) {
         super(msg);
-
-        let code = msg.data;
-        code = code.replace(/ /g, "&nbsp;");
-        code = code.replace(/\n/g, "<br>");
-
         const codeBlock = document.createElement("div");
         codeBlock.classList.add("msg_code");
-        codeBlock.innerHTML = code;
-
+        codeBlock.style.whiteSpace = "pre";
+        codeBlock.textContent = msg.data;
         const copyButton = document.createElement("button");
         copyButton.classList.add("copy_button");
         copyButton.style.position = "absolute";
-        copyButton.style.top = "47px";
-        copyButton.style.right = "15px";
+        copyButton.style.top = "10px";
+        copyButton.style.right = "10px";
         copyButton.setAttribute("type", "button");
         copyButton.textContent = "复制";
         copyButton.addEventListener("click", function () {
@@ -358,10 +445,11 @@ class CodeMsg extends Msg {
                 this.textContent = "复制";
             }, 2000); // 2秒后恢复原始文本
         });
-
-        this.container.appendChild(codeBlock);
-        this.container.appendChild(copyButton);
-        this.container.style.position = "relative";
+        const codeBox = document.createElement("div");
+        codeBox.style.position = "relative";
+        codeBox.appendChild(codeBlock);
+        codeBox.appendChild(copyButton);
+        this.container.appendChild(codeBox);
     }
 }
 

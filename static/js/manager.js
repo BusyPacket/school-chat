@@ -140,8 +140,7 @@ class TableRendering {
             const tr = document.createElement("tr");
             tr.appendChild(td);
             this.tableElement.appendChild(tr);
-            // this.removeButtonArea();
-            this.buttonAreaElement.innerHTML = "";
+            this.removeButtonArea();
             return;
         }
 
