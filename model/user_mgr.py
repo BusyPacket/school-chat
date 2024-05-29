@@ -149,7 +149,7 @@ def submit_work_order(username, issue):
         return "反馈不能为空"
     else:
         db = DBManager()
-        db.insert_data('issue_list', (username, int(time.time()), issue))
+        db.user_add_issue(username, get_timestamp(), issue)
         db.close_connection()
         return "反馈提交成功"
 

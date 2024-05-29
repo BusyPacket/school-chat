@@ -30,6 +30,11 @@ class DBManager:
         self.cursor.execute(query, data)
         self.conn.commit()
     
+    def user_add_issue(self, username, timestamp, issue):
+        SQL = f'INSERT INTO issue_list (username,time,issue) VALUES (?, ?, ?)'
+        self.cursor.execute(SQL, (username, timestamp, issue))
+        self.conn.commit()
+
     def delete_data(self, table_name, id):
         query = f'DELETE FROM {table_name} WHERE id = ?'
         self.cursor.execute(query, (id,))
