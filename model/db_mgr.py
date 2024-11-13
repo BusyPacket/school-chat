@@ -2,6 +2,7 @@
 
 from model.utils import *
 import sqlite3
+from loguru import logger
 
 DATABASE = './data/user.db'
 
