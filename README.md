@@ -1,13 +1,9 @@
-# 使用指南
+# 说明文档
 
-1. git clone 后务必先 cd 进项目根目录
-2. 执行 python -m venv venv 后执行 pip install -r requirement.txt，python3.9 和 python3.12 实测可用
-3. 执行 db_init.py，这会初始化数据库并创建用户 root（密码 schoolchat，属于 admins 组）
-4. 更改 config.toml 里的 ip 地址和端口（如果要本机跑 nginx 代理那可以不改 ip）
-5. 运行 app.py
-6. 浏览器访问 127.0.0.1:8080，其他主机如果访问不了网站，建议检查服务器的防火墙设置
+## 注意事项
 
-## 说明
+务必先 cd 进项目根目录再运行 py 程序
+程序运行的时候，通过 web 去更改设置，不要去手动改 config.toml，有可能出问题的，config.toml 只能程序关闭的时候去手动修改
 
 如何进入管理界面：
 登录后，进入首页上方的个人中心，如果你的账户隶属于 admins 组，那么侧边栏中会显示“网站管理”
@@ -15,10 +11,51 @@
 如何配置聊天频道：
 修改 config.toml 或者在 web 管理界面修改
 
-注意事项：
-程序运行的时候，通过 web 去更改设置，不要去手动改 config.toml，有可能出问题的，config.toml 只能程序关闭的时候去手动修改
+## 首次部署
 
-## nginx 代理配置
+默认的访问地址是 127.0.0.1:8080，如果没有 nginx 代理并且要其他主机可以访问，需要去 config.tmol 里修改 ip 和端口
+建议搭配 nginx 使用，nginx 的配置在下文中已经给出，记得开机自启 nginx
+
+下面是 linux 部署脚本，git clone 的时候要手动输入一下账号和密码（因为这个项目目前还没公开）
+
+```bash
+#!/bin/bash
+firewall-cmd --add-port={8080,7777}/tcp
+firewall-cmd --add-port={8080,7777}/tcp --per
+tmp_dir="/opt/web"
+mkdir $tmp_dir
+cd $tmp_dir
+git clone https://gitee.com/busypacket/school-chat
+cd school-chat
+python3 -m venv venv
+pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
+pip config set install.trusted-host mirrors.aliyun.com
+pip install -r requirement.txt
+python3 db_init.py
+echo "数据库初始化成功，默认管理用户 root，密码 schoolchat"
+
+cat <<EOF > /etc/systemd/system/web.service
+[Unit]
+Description=school-chat Application
+After=network.target
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/opt/web/school-chat
+ExecStart=/opt/web/school-chat/venv/bin/python /opt/web/school-chat/main.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable web.service --now
+
+```
+
+nginx 代理配置（没有证书可以自签名一个）
 
 ```text
 events {
