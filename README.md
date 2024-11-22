@@ -1,9 +1,10 @@
 # 使用指南
 
-1. git clone 后先执行一下 db_init.py，这会初始化数据库并创建用户 root（密码 schoolchat，属于 admins 组）
-2. 确保你的环境中已经安装了 requirement.txt 中的依赖
-3. 运行 app.py
-4. 浏览器访问 127.0.0.1:8080 （要改 ip 和端口去 config.toml 里改），其他主机如果访问不了网站，建议检查服务器的防火墙设置
+1. git clone 后务必先 cd 进项目根目录
+2. 执行 python -m venv venv 后执行 pip install -r requirement.txt，python3.9 和 python3.12 实测可用
+3. 执行 db_init.py，这会初始化数据库并创建用户 root（密码 schoolchat，属于 admins 组）
+4. 运行 app.py
+5. 浏览器访问 127.0.0.1:8080 （要改 ip 和端口去 config.toml 里改），其他主机如果访问不了网站，建议检查服务器的防火墙设置
 
 ## 说明
 
