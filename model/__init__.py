@@ -7,7 +7,7 @@ socketio = SocketIO()
 print("socketio 已被实例化")
 
 
-def create_app():
+def create_app(debug=True):
     """Create an application."""
     app = Flask(__name__)
 
@@ -148,4 +148,3 @@ def create_app():
         return redirect(url_for("login"))
 
     return app
-
