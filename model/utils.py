@@ -1,5 +1,7 @@
-import time, uuid
+import time
+import uuid
 from flask_login import UserMixin
+
 
 class User(UserMixin):
     def __init__(self, id, username, password, state, latest_login_time, groups, uid):
@@ -18,6 +20,7 @@ def make_file_name(fileExtension):
     unique_file_name = f"{unique_id}.{fileExtension}"
     return unique_file_name
 
+
 # 获取时间戳
 def get_timestamp():
     return int(time.time())
@@ -32,4 +35,4 @@ def check_ip_range(ip):
         if num < 101 or num > 140:
             return False
     return True
-    
+
