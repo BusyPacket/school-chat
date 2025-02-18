@@ -7,7 +7,7 @@ socketio = SocketIO()
 print("socketio 已被实例化")
 
 
-def create_app(debug=True):
+def create_app(debug=True):  # 别动这个 debug！
     """Create an application."""
     app = Flask(__name__)
 
@@ -37,7 +37,7 @@ def create_app(debug=True):
     from model.chat import app_chat, init_chat_channels
     from model.resource import app_resource
     from model.cloud_disk import app_cloud_disk
-    from model.update_page import app_update_page, make_update_html
+    from model.update_page import app_update_page
     from model.channel_mgr import app_channel_mgr
     from model.note import app_note
 
@@ -112,8 +112,7 @@ def create_app(debug=True):
     @login_required
     @state_check_required
     def chat():
-        # title = "聊天室"
-        title = "."
+        title = "聊天室"
         return render_template("chat.html", title=title)
 
     # 管理模块
