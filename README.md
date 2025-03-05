@@ -2,41 +2,41 @@
 
 ## 网站功能
 
-- 技术选型
-  - 使用 flask + 前后端分离 + SQLite3 的技术框架
-  - 前端除 socket 库外均为原生编写，js 代码兼容 es6 及以上，建议使用最新版浏览器 chrome/edge 浏览器访问
-  - 自适应网页，手机、pad、电脑均可正常且舒适的使用网站
-- 运维系统
-  - 拥有配置文件
-  - 支持 nginx 代理
-  - 支持 systemd
-  - 配有日志系统
-  - 更新日志页面，根据 markdown 格式自动生成 html 页面
-- 用户系统
-  - 支持注册账号，使用哈希技术加密存储的密码，设有根据 IP 地址判断的防止批量恶意注册的功能
-  - 支持用户修改用户名、密码，支持问题反馈
-- 管理系统
-  - 管理员用户支持增删查改用户
-  - 配有问题反馈模块，管理员可以查收用户的留言
-  - 管理员可以动态添加/删除聊天频道
-  - 管理员可以为每个频道设置单独的访问权限
-- 聊天系统
-  - 使用 websocket 技术实现以节省通信开销、降低延迟
-  - 支持多频道聊天
-  - 用户账户被封禁会被禁言
-  - 支持发送普通文本、代码块、图片、文件，支持回复消息
-  - 支持显示最近 30 条历史消息
-  - 支持显示消息发送者 IP 地址
-  - 支持客户端显示连接状态、显示在线列表
-- 笔记系统
+-   技术选型
+    -   使用 flask + 前后端分离 + SQLite3 的技术框架
+    -   前端除 socket 库外均为原生编写，js 代码兼容 es6 及以上，建议使用最新版浏览器 chrome/edge 浏览器访问
+    -   自适应网页，手机、pad、电脑均可正常且舒适的使用网站
+-   运维系统
+    -   拥有配置文件
+    -   支持 nginx 代理
+    -   支持 systemd
+    -   配有日志系统
+    -   更新日志页面，根据 markdown 格式自动生成 html 页面
+-   用户系统
+    -   支持注册账号，使用哈希技术加密存储的密码，设有根据 IP 地址判断的防止批量恶意注册的功能
+    -   支持用户修改用户名、密码，支持问题反馈
+-   管理系统
+    -   管理员用户支持增删查改用户
+    -   配有问题反馈模块，管理员可以查收用户的留言
+    -   管理员可以动态添加/删除聊天频道
+    -   管理员可以为每个频道设置单独的访问权限
+-   聊天系统
+    -   使用 websocket 技术实现以节省通信开销、降低延迟
+    -   支持多频道聊天
+    -   用户账户被封禁会被禁言
+    -   支持发送普通文本、代码块、图片、文件，支持回复消息
+    -   支持显示最近 30 条历史消息
+    -   支持显示消息发送者 IP 地址
+    -   支持客户端显示连接状态、显示在线列表
+-   笔记系统
 
-  - 支持新建删除重命名笔记本
-  - 支持导出笔记为 txt 格式
-  - 支持显示上一次保存时间
+    -   支持新建删除重命名笔记本
+    -   支持导出笔记为 txt 格式
+    -   支持显示上一次保存时间
 
-- 网盘系统，分为资源盘和私人盘
-  - 资源盘内资源为管理员手动上传的内容，设有分类功能
-  - 私人盘为每个用户的私人网盘，默认分配 1GB 的存储空间，设有配额系存储空间，实时向用户展示剩余存储空间
+-   网盘系统，分为资源盘和私人盘
+    -   资源盘内资源为管理员手动上传的内容，设有分类功能
+    -   私人盘为每个用户的私人网盘，默认分配 1GB 的存储空间，设有配额系存储空间，实时向用户展示剩余存储空间
 
 ## 注意事项
 
@@ -95,6 +95,8 @@ systemctl enable web.service --now
 
 ```
 
+nginx 最好是 1.27.4，1.20 那种不要！
+
 nginx 代理配置（没有证书可以自签名一个）
 
 ```text
@@ -105,17 +107,27 @@ events {
 http {
     client_max_body_size 1024m;
     server {
-        server_name 192.168.100.200;
         listen 80;
-        listen [::]:80;
+        server_name 192.168.100.200;
 
-        location / {
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header Host $host;
-            proxy_pass http://localhost:8080;
+        location /socket.io/ {
+            proxy_pass http://localhost:8080/socket.io/;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_read_timeout 86400;
+        }
+
+        location / {
+            proxy_pass http://localhost:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
         }
     }
     server {
@@ -125,13 +137,24 @@ http {
         #rewrite ^/(.*)$ https://127.0.0.1:8080/$1 permanent;
         ssl_certificate     "/etc/nginx/tls/web.crt";
         ssl_certificate_key "/etc/nginx/tls/web.key";
-        location / {
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header Host $host;
-            proxy_pass http://localhost:8080;
+        location /socket.io/ {
+            proxy_pass http://localhost:8080/socket.io/;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_read_timeout 86400;
+        }
+
+        location / {
+            proxy_pass http://localhost:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
         }
     }
 }

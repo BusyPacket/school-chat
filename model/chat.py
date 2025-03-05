@@ -176,7 +176,7 @@ class MySocketio(Namespace):
                 return False
         return True
 
-    def on_connect(self):
+    def on_connect(self, namespace=None):
         if self.access_check(current_user):
             username = current_user.username
             if username not in self.history_msg.chat_online_list:
@@ -190,12 +190,12 @@ class MySocketio(Namespace):
                     "history_messages",
                     self.history_msg.history_messages,
                     to=request.sid,
-                )  # to=request.sid 发给发起者
+                )
                 emit("join")
                 self.system_notifications(f"{username} 加入了 {self.channel}频道")
                 logger.info(f"聊天系统：{username} 加入了 {self.channel}频道")
 
-    def on_disconnect(self):
+    def on_disconnect(self, namespace=None):
         if self.access_check(current_user):
             username = current_user.username
             if username in self.history_msg.chat_online_list:
