@@ -63,8 +63,7 @@ cd $tmp_dir
 git clone https://gitee.com/busypacket/school-chat
 cd school-chat
 python3 -m venv venv
-pip config set global.index-url https://mirrors.aliyun.com/pypi/simple
-pip config set install.trusted-host mirrors.aliyun.com
+source ./venv/bin/activate
 pip install -r requirement.txt
 python3 db_init.py
 echo "数据库初始化成功，默认管理用户 root，密码 schoolchat，请务必登录root账号修改默认密码，否则会有严重的安全隐患！"
