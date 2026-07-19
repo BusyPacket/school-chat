@@ -9,7 +9,7 @@ app_update_page = Blueprint("app_update_page", __name__)
 
 
 def make_update_html():
-    file = open("update_log.md", "r", encoding="utf-8").read()
+    file = open("CHANGELOG.md", "r", encoding="utf-8").read()
 
     # 使用 H1 标题（#）作为分隔符，将文件内容分割成多个部分
     sections = file.split("\n## ")[1:]  # 我们从索引1开始，因为第一个元素将是空字符串

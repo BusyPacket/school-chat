@@ -47,6 +47,8 @@
 
 ## 首次部署
 
+本项目使用 [uv](https://docs.astral.sh/uv/) 进行包管理，`uv` 是一款用 Rust 编写的极速 Python 包管理器。
+
 默认的访问地址是 `127.0.0.1:8080`，如果没有 nginx 代理并且要其他主机可以访问，需要去 `config.tmol` 里修改 ip 和端口
 建议搭配 nginx 使用，nginx 的配置在下文中已经给出，记得开机自启 nginx
 
@@ -61,9 +63,12 @@ mkdir $tmp_dir
 cd $tmp_dir
 git clone https://gitee.com/busypacket/school-chat
 cd school-chat
-python3 -m venv venv
-source ./venv/bin/activate
-pip install -r requirement.txt
+
+# 安装 uv（如果未安装）
+pip install uv || curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv sync
+source .venv/bin/activate
 python3 db_init.py
 echo "数据库初始化成功，默认管理用户 root，密码 schoolchat，请务必登录root账号修改默认密码，否则会有严重的安全隐患！"
 
@@ -76,7 +81,7 @@ After=network.target
 User=root
 Group=root
 WorkingDirectory=/opt/web/school-chat
-ExecStart=/opt/web/school-chat/venv/bin/python /opt/web/school-chat/main.py
+ExecStart=/opt/web/school-chat/.venv/bin/python /opt/web/school-chat/main.py
 Restart=always
 
 [Install]
